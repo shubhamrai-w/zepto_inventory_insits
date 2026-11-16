@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zepto Inventory and Pricing Analysis</title>
+  <meta name="description" content="Deduplicated quick commerce inventory audit, shelf efficiency analysis, discount leakage matrix, and category scorecard across 1,800 unique Zepto SKUs." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181818' stroke='%23313131'/%3E%3Cpath d='M9 10h14l-9 12h9' fill='none' stroke='%23FFFFFF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* B4 Allowed dark mode flat surfaces */
+      --bg-canvas: #000000;
+      --bg-surface: #181818;
+      --bg-elevated: #1F1F1F;
+      --bg-hover: #272727;
+      --border-subtle: #272727;
+      --border-strong: #313131;
+
+      /* Text tokens */
+      --text-primary: #FFFFFF;
+      --text-secondary: #A1A1A1;
+      --text-muted: #737373;
+
+      /* Restrained data semantics only */
+      --data-good: #22C55E;
+      --data-info: #E5E5E5;
+      --data-warn: #F59E0B;
+      --data-bad: #EF4444;
+
+      /* B7 Weighted curve */
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Fonts (B1) */
+      --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* B10 Skip to content */
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      padding: 8px 12px;
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      text-decoration: none;
+      transform: translateY(-160%);
+      transition: transform 300ms var(--ease-out-expo);
+      z-index: 100;
+    }
+    .skip-link:focus {
+      transform: translateY(0);
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
+    }
+
+    /* B1 Named Text Styles */
+    .heading-1 { font-size: 60px; line-height: 60px; font-weight: 600; letter-spacing: -0.04em; text-wrap: balance; }
+    .heading-3 { font-size: 36px; line-height: 40px; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
+    .heading-4 { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+    .heading-5 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
+    .title-2   { font-size: 18px; line-height: 28px; font-weight: 500; letter-spacing: -0.01em; }
+    .title-3   { font-size: 16px; line-height: 24px; font-weight: 500; }
+    .title-4   { font-size: 14px; line-height: 20px; font-weight: 500; }
+    .body-3    { font-size: 16px; line-height: 24px; font-weight: 400; text-wrap: pretty; }
+    .body-5    { font-size: 14px; line-height: 20px; font-weight: 500; }
+    .body-6    { font-size: 14px; line-height: 20px; font-weight: 400; text-wrap: pretty; }
+    .button-sm { font-size: 14px; line-height: 20px; font-weight: 600; }
+    .caption-3 { font-size: 12px; line-height: 16px; font-weight: 600; }
+    .caption-4 { font-size: 12px; line-height: 16px; font-weight: 500; }
+    .caption-5 { font-size: 12px; line-height: 16px; font-weight: 400; text-wrap: pretty; }
+    .mono      { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* Focus rings (B9) */
+    a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, th:focus-visible {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
+    }
+
+    /* B7 Floating Navigation */
+    .nav-wrap {
+      position: sticky;
+      top: 16px;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+    .nav-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 16px;
+      background-color: rgba(24, 24, 24, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      color: var(--text-primary);
+      text-decoration: none;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+    .nav-link {
+      padding: 8px 12px;
+      border-radius: 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 300ms var(--ease-out-expo), color 300ms var(--ease-out-expo), transform 200ms var(--ease-out-expo);
+    }
+    .nav-link:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-hover);
+    }
+    .nav-link:active {
+      transform: scale(0.98);
+    }
+    .nav-link[aria-current="page"] {
+      color: var(--bg-canvas);
+      background-color: var(--text-primary);
+    }
+
+    /* Layout Container (Strict B2 Spacing) */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* B5 Hero Section */
+    .hero {
+      padding: 64px 0 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 24px;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: var(--data-good);
+    }
+    .hero-title {
+      max-width: 680px;
+      background-image: linear-gradient(90deg, #FFFFFF 0%, #9B9B9B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      max-width: 680px;
+      color: var(--text-secondary);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background-color: var(--text-primary);
+      color: var(--bg-canvas);
+      border: 1px solid var(--text-primary);
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity 300ms var(--ease-out-expo), transform 200ms var(--ease-out-expo);
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 300ms var(--ease-out-expo), border-color 300ms var(--ease-out-expo), transform 200ms var(--ease-out-expo);
+    }
+    .btn-secondary:hover { background-color: var(--bg-hover); }
+    .btn-secondary:active { transform: scale(0.98); }
+
+    /* Sections */
+    .section {
+      padding: 32px 0;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .section-sub {
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Audit Notice Banner (B4 Full border around all sides) */
+    .audit-shell {
+      border-radius: 16px;
+      padding: 8px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 32px;
+    }
+    .audit-inner {
+      border-radius: 8px; /* Nested radius: 16 - 8 = 8 */
+      padding: 16px 24px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .audit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--data-warn);
+      white-space: nowrap;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+      transition: border-color 300ms var(--ease-out-expo), background-color 300ms var(--ease-out-expo);
+    }
+    .card:hover {
+      border-color: var(--border-strong);
+    }
+    .kpi-label {
+      color: var(--text-secondary);
+    }
+    .kpi-value {
+      color: var(--text-primary);
+      margin-top: 12px;
+    }
+    .kpi-value.bad { color: var(--data-bad); }
+    .kpi-value.good { color: var(--data-good); }
+    .kpi-meta {
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* 2-Column Analytical Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    /* Bar Visualizations (B7 scaleX transform only) */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .bar-item {
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr) 72px;
+      gap: 12px;
+      align-items: center;
+    }
+    .bar-label {
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: 4px;
+      background-color: var(--bg-hover);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 4px;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 700ms var(--ease-out-expo);
+    }
+    .revealed .bar-fill {
+      transform: scaleX(var(--target-scale, 1));
+    }
+    .bar-value {
+      text-align: right;
+      color: var(--text-primary);
+    }
+
+    /* B11 Mandatory Tagline Reveal Section */
+    .tagline-section {
+      padding: 80px 0;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      margin: 48px 0;
+    }
+    .tagline-text {
+      max-width: 680px;
+    }
+    .reveal-word {
+      display: inline;
+      color: var(--text-primary);
+      opacity: 0.28;
+      transition: opacity 500ms var(--ease-out-expo);
+    }
+    .reveal-word.lit {
+      opacity: 1;
+    }
+
+    /* 2x2 Matrix (Nested radius: outer 16, pad 16 -> gap >= 8 inner 8 inside shell) */
+    .matrix-shell {
+      border-radius: 16px;
+      padding: 8px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      margin-top: 24px;
+    }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .quad {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px; /* 16 - 8 = 8 */
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quad.flagged {
+      border-color: rgba(239, 68, 68, 0.55);
+      background-color: #1F1717;
+    }
+    .quad-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .tag {
+      display: inline-flex;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .tag.bad { color: #FCA5A5; border-color: rgba(239, 68, 68, 0.45); }
+    .tag.warn { color: #FCD34D; border-color: rgba(245, 158, 11, 0.45); }
+    .tag.good { color: #86EFAC; border-color: rgba(34, 197, 94, 0.45); }
+
+    /* Scorecard Table Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .input, .select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      transition: border-color 300ms var(--ease-out-expo);
+    }
+    .input::placeholder { color: var(--text-muted); }
+    .input:hover, .select:hover { border-color: var(--text-muted); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      color: var(--text-muted);
+      background-color: var(--bg-elevated);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: color 300ms var(--ease-out-expo);
+    }
+    th:hover { color: var(--text-primary); }
+    th.num, td.num { text-align: right; }
+    tbody tr {
+      transition: background-color 200ms var(--ease-out-expo);
+    }
+    tbody tr:hover td {
+      background-color: var(--bg-hover);
+    }
+
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Action Plan Cards */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      margin-top: 64px;
+      padding: 32px 0 48px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--text-muted);
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 300ms var(--ease-out-expo);
+    }
+    .footer-links a:hover { color: var(--text-primary); }
+
+    /* Scroll reveal (B7) */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 700ms var(--ease-out-expo), transform 700ms var(--ease-out-expo);
+    }
+    .reveal.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .reveal-word, .bar-fill {
+        transition: opacity 250ms linear;
+        transform: none !important;
+      }
+      .bar-fill { transform: scaleX(var(--target-scale, 1)) !important; }
+      .reveal-word { opacity: 1 !important; }
+    }
+
+    /* Responsive (checked down to 390px) */
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .action-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 0 16px; }
+      .heading-1 { font-size: 36px; line-height: 40px; }
+      .heading-3 { font-size: 24px; line-height: 32px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .matrix-grid { grid-template-columns: 1fr; }
+      .bar-item { grid-template-columns: 120px minmax(0, 1fr) 64px; }
+      .nav-brand span { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="nav-wrap">
+    <nav class="nav-pill" aria-label="Primary navigation">
+      <a class="nav-brand title-4" href="#overview">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 6h14l-10 12h10" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Zepto Analysis</span>
+      </a>
+      <a class="nav-link title-4" href="#overview" aria-current="page">Overview</a>
+      <a class="nav-link title-4" href="#efficiency">Efficiency</a>
+      <a class="nav-link title-4" href="#pricing">Pricing</a>
+      <a class="nav-link title-4" href="#scorecard">Scorecard</a>
+      <a class="nav-link title-4" href="#actions">Actions</a>
+    </nav>
+  </div>
+
+  <main id="main" class="container">
+    <!-- Hero -->
+    <header id="overview" class="hero">
+      <div class="status-chip caption-4">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>PostgreSQL audit verified across 1,800 unique SKUs</span>
+      </div>
+      <h1 class="heading-1 hero-title">
+        Cleaner inventory data,<br />
+        sharper pricing decisions.
+      </h1>
+      <p class="body-3 hero-sub">
+        A catalog snapshot audit for quick commerce dark stores. Removing duplicated listings cuts inflated inventory value in half and pinpoints stockouts and discount leakage before they erode margin.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary button-sm" href="#scorecard">Explore category scorecard</a>
+        <a class="btn-secondary button-sm" href="#actions">View priority actions</a>
+      </div>
+    </header>
+
+    <!-- Data Hygiene Notice -->
+    <section class="audit-shell reveal" aria-label="Data quality audit summary">
+      <div class="audit-inner">
+        <div>
+          <div class="audit-badge caption-3">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Upstream catalog duplicate catch</span>
+          </div>
+          <p class="body-6" style="color: var(--text-secondary); margin-top: 4px;">
+            Out of 3,731 non zero raw rows, 1,931 listings (51.76%) were exact duplicates copied across mislabeled categories. Deduplicating prevents a 111.9% double counting error.
+          </p>
+        </div>
+        <div class="mono title-3" style="color: var(--text-primary); white-space: nowrap;">
+          ₹22.43L naive → ₹10.58L verified
+        </div>
+      </div>
+    </section>
+
+    <!-- Executive KPI Cards -->
+    <section class="section reveal" aria-label="Key inventory metrics">
+      <div class="kpi-grid">
+        <article class="card">
+          <p class="title-4 kpi-label">Unique SKUs</p>
+          <p class="heading-4 mono kpi-value">1,800</p>
+          <p class="caption-5 kpi-meta">From 3,732 raw rows after cleaning</p>
+        </article>
+        <article class="card">
+          <p class="title-4 kpi-label">Potential inventory value</p>
+          <p class="heading-4 mono kpi-value">₹10.58L</p>
+          <p class="caption-5 kpi-meta">₹10,58,454 at selling price</p>
+        </article>
+        <article class="card">
+          <p class="title-4 kpi-label">Out of stock rate</p>
+          <p class="heading-4 mono kpi-value bad">12.06%</p>
+          <p class="caption-5 kpi-meta">217 unavailable unique SKUs</p>
+        </article>
+        <article class="card">
+          <p class="title-4 kpi-label">Discount pool</p>
+          <p class="heading-4 mono kpi-value">₹1.16L</p>
+          <p class="caption-5 kpi-meta">7.72% average SKU markdown</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Efficiency & Stockout Charts -->
+    <section id="efficiency" class="section reveal" aria-labelledby="eff-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="eff-heading" class="heading-4">Shelf efficiency and stockout risk</h2>
+          <p class="body-6 section-sub">Potential revenue per kilogram acts as a proxy for dark store shelf productivity.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <h3 class="title-2">Revenue potential per kilogram</h3>
+          <p class="caption-5" style="color: var(--text-muted); margin-top: 4px;">Personal Care delivers 3.2x more value per kg than Cooking Essentials.</p>
+          <div id="revPerKgChart" class="bar-list" role="list"></div>
+        </article>
+        <article class="card">
+          <h3 class="title-2">Out of stock rate by category</h3>
+          <p class="caption-5" style="color: var(--text-muted); margin-top: 4px;">Three categories exceed a 20% stockout rate and need reorder review.</p>
+          <div id="oosChart" class="bar-list" role="list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- B11 Mandatory Word-by-Word Tagline Reveal -->
+    <section class="tagline-section" aria-label="Core analytical finding">
+      <p id="taglineReveal" class="heading-3 tagline-text"></p>
+    </section>
+
+    <!-- Pricing Matrix & ABC Tiering -->
+    <section id="pricing" class="section reveal" aria-labelledby="pricing-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="pricing-heading" class="heading-4">Discount leakage and Pareto tiers</h2>
+          <p class="body-6 section-sub">Separating headline markdown drivers from core value generators.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <h3 class="title-2">MRP versus discount matrix</h3>
+          <p class="caption-5" style="color: var(--text-muted); margin-top: 4px;">Total markdown spend across all 1,800 unique SKUs (₹1,15,512).</p>
+          <div class="matrix-shell">
+            <div class="matrix-grid">
+              <div class="quad flagged">
+                <div class="quad-head">
+                  <span class="caption-4" style="color: var(--text-secondary);">High MRP · High discount</span>
+                  <span class="tag bad caption-4">57.3% spend</span>
+                </div>
+                <p class="heading-5 mono">₹66,214</p>
+                <p class="caption-5" style="color: var(--text-muted);">200 SKUs (11.1%) · 18.27% avg discount</p>
+              </div>
+              <div class="quad">
+                <div class="quad-head">
+                  <span class="caption-4" style="color: var(--text-secondary);">High MRP · Low discount</span>
+                  <span class="tag caption-4">9.9% spend</span>
+                </div>
+                <p class="heading-5 mono">₹11,387</p>
+                <p class="caption-5" style="color: var(--text-muted);">247 SKUs (13.7%) · 3.13% avg discount</p>
+              </div>
+              <div class="quad">
+                <div class="quad-head">
+                  <span class="caption-4" style="color: var(--text-secondary);">Low MRP · High discount</span>
+                  <span class="tag warn caption-4">23.3% spend</span>
+                </div>
+                <p class="heading-5 mono">₹26,925</p>
+                <p class="caption-5" style="color: var(--text-muted);">455 SKUs (25.3%) · 15.32% avg discount</p>
+              </div>
+              <div class="quad">
+                <div class="quad-head">
+                  <span class="caption-4" style="color: var(--text-secondary);">Low MRP · Low discount</span>
+                  <span class="tag good caption-4">9.5% spend</span>
+                </div>
+                <p class="heading-5 mono">₹10,986</p>
+                <p class="caption-5" style="color: var(--text-muted);">898 SKUs (49.9%) · 2.79% avg discount</p>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <h3 class="title-2">Pareto ABC value distribution</h3>
+          <p class="caption-5" style="color: var(--text-muted); margin-top: 4px;">In stock unique SKUs (1,583) grouped by cumulative inventory value.</p>
+          <div id="abcChart" class="bar-list" role="list"></div>
+          <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+            <div>
+              <p class="caption-4" style="color: var(--text-muted);">Handling profile</p>
+              <p class="body-5 mono" style="margin-top: 4px;">90.3% SKUs under 1 kg</p>
+            </div>
+            <div>
+              <p class="caption-4" style="color: var(--text-muted);">Bulk share (5 kg plus)</p>
+              <p class="body-5 mono" style="margin-top: 4px;">23 SKUs · 22.3% weight</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Sortable Category Scorecard -->
+    <section id="scorecard" class="section reveal" aria-labelledby="scorecard-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="scorecard-heading" class="heading-4">Category scorecard</h2>
+          <p class="body-6 section-sub">Filter by stockout exposure or click any column header to sort.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input id="searchInput" class="input body-6" type="search" placeholder="Search category..." aria-label="Search category" />
+        <select id="riskFilter" class="select body-6" aria-label="Filter by stockout risk">
+          <option value="all">All categories (9 groups)</option>
+          <option value="high">High stockout risk (20% or more)</option>
+          <option value="med">Moderate risk (10% to 19.9%)</option>
+          <option value="low">Healthy stock (under 10%)</option>
+        </select>
+        <button id="resetSort" class="btn-secondary button-sm" type="button">Reset view</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th tabindex="0" data-key="category" class="caption-3">Category</th>
+              <th tabindex="0" data-key="skus" class="num caption-3">SKUs</th>
+              <th tabindex="0" data-key="oos" class="num caption-3">OOS</th>
+              <th tabindex="0" data-key="oosPct" class="num caption-3">OOS %</th>
+              <th tabindex="0" data-key="avgDisc" class="num caption-3">Avg disc %</th>
+              <th tabindex="0" data-key="rev" class="num caption-3">Potential value</th>
+              <th tabindex="0" data-key="wtKg" class="num caption-3">Weight (kg)</th>
+              <th tabindex="0" data-key="revPerKg" class="num caption-3">Rev / kg</th>
+            </tr>
+          </thead>
+          <tbody id="scorecardBody"></tbody>
+        </table>
+        <div id="emptyState" class="empty-state">
+          <p class="title-3" style="color: var(--text-primary);">No matching categories found</p>
+          <p class="body-6">Clear the search text or change the stockout filter to inspect all 9 category groups.</p>
+          <button id="emptyReset" class="btn-secondary button-sm" type="button">Show all categories</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prioritized Recommendations -->
+    <section id="actions" class="section reveal" aria-labelledby="actions-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="actions-heading" class="heading-4">Prioritized action plan</h2>
+          <p class="body-6 section-sub">Recommendations ordered by immediate commercial impact.</p>
+        </div>
+      </div>
+      <div class="action-grid">
+        <article class="card">
+          <span class="tag bad caption-3">Priority 0 · Immediate</span>
+          <h3 class="title-2" style="margin-top: 12px;">Fix staple stockouts</h3>
+          <p class="body-6" style="color: var(--text-secondary); margin-top: 8px;">
+            Set tighter reorder points for Biscuits (28.6% OOS), Dairy (23.9% OOS), and high ticket staples like Patanjali Ghee (₹565) and MamyPoko XL (₹399).
+          </p>
+        </article>
+        <article class="card">
+          <span class="tag warn caption-3">Priority 1 · Short term</span>
+          <h3 class="title-2" style="margin-top: 12px;">Tighten Q1 discounting</h3>
+          <p class="body-6" style="color: var(--text-secondary); margin-top: 8px;">
+            Review the 200 high MRP SKUs consuming 57.3% of total discount spend. Test cart threshold offers in place of flat markdowns to protect gross margin.
+          </p>
+        </article>
+        <article class="card">
+          <span class="tag good caption-3">Priority 2 · Medium term</span>
+          <h3 class="title-2" style="margin-top: 12px;">Rebalance dark store shelves</h3>
+          <p class="body-6" style="color: var(--text-secondary); margin-top: 8px;">
+            Allocate prime picking slots to Personal Care (₹779/kg) and Health (₹510/kg) while moving 5 kg bulk SKUs to floor storage for faster dispatch.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="caption-5">
+      <p>Static catalog snapshot. Figures represent available quantity multiplied by selling price, not realized order revenue or COGS margin.</p>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="#overview">Back to top</a>
+        <a href="#efficiency">Shelf efficiency</a>
+        <a href="#scorecard">Category scorecard</a>
+      </nav>
+    </footer>
+  </main>
+
+  <script>
+    const categories = [
+      { category: "Cooking Essentials",    skus: 514, oos: 64, oosPct: 12.5, avgDisc: 7.16,  rev: 337369.0, wtKg: 1404.65, revPerKg: 240.18 },
+      { category: "Personal Care",         skus: 343, oos: 21, oosPct: 6.1,  avgDisc: 6.24,  rev: 270039.0, wtKg: 346.69,  revPerKg: 778.91 },
+      { category: "Packaged Food",         skus: 303, oos: 27, oosPct: 8.9,  avgDisc: 8.29,  rev: 192427.0, wtKg: 397.33,  revPerKg: 484.30 },
+      { category: "Home & Cleaning",       skus: 193, oos: 19, oosPct: 9.8,  avgDisc: 5.70,  rev: 122661.0, wtKg: 373.16,  revPerKg: 328.71 },
+      { category: "Dairy, Bread & Batter", skus: 113, oos: 27, oosPct: 23.9, avgDisc: 7.26,  rev: 46695.0,  wtKg: 109.49,  revPerKg: 426.50 },
+      { category: "Health & Hygiene",      skus: 62,  oos: 4,  oosPct: 6.5,  avgDisc: 10.98, rev: 43707.0,  wtKg: 85.69,   revPerKg: 510.06 },
+      { category: "Biscuits",              skus: 147, oos: 42, oosPct: 28.6, avgDisc: 8.24,  rev: 25007.6,  wtKg: 84.43,   revPerKg: 296.19 },
+      { category: "Fruits & Vegetables",   skus: 93,  oos: 6,  oosPct: 6.5,  avgDisc: 15.46, rev: 10846.0,  wtKg: 91.79,   revPerKg: 118.16 },
+      { category: "Meats, Fish & Eggs",    skus: 32,  oos: 7,  oosPct: 21.9, avgDisc: 9.91,  rev: 9702.0,   wtKg: 22.06,   revPerKg: 439.88 }
+    ];
+
+    const abcTiers = [
+      { label: "Tier A · 531 SKUs", value: 69.96, display: "₹7.41L", color: "#FFFFFF" },
+      { label: "Tier B · 428 SKUs", value: 20.01, display: "₹2.12L", color: "#A1A1A1" },
+      { label: "Tier C · 624 SKUs", value: 10.03, display: "₹1.06L", color: "#525252" }
+    ];
+
+    function renderBars(elId, items, maxVal, colorFn, fmtFn) {
+      const root = document.getElementById(elId);
+      root.innerHTML = items.map(item => `
+        <div class="bar-item" role="listitem">
+          <div class="bar-label body-6" title="${item.label}">${item.label}</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="--target-scale:${Math.max(0.02, item.value / maxVal).toFixed(3)}; background-color:${colorFn(item)};"></div>
+          </div>
+          <div class="bar-value mono caption-4">${fmtFn(item)}</div>
+        </div>
+      `).join("");
+    }
+
+    renderBars(
+      "revPerKgChart",
+      [...categories].sort((a, b) => b.revPerKg - a.revPerKg).map(c => ({ label: c.category, value: c.revPerKg })),
+      800,
+      i => i.value >= 480 ? "#22C55E" : i.value >= 300 ? "#E5E5E5" : "#F59E0B",
+      i => `₹${i.value.toFixed(0)}`
+    );
+
+    renderBars(
+      "oosChart",
+      [...categories].sort((a, b) => b.oosPct - a.oosPct).map(c => ({ label: c.category, value: c.oosPct })),
+      30,
+      i => i.value >= 20 ? "#EF4444" : i.value >= 10 ? "#F59E0B" : "#22C55E",
+      i => `${i.value.toFixed(1)}%`
+    );
+
+    renderBars(
+      "abcChart",
+      abcTiers.map(t => ({ label: t.label, value: t.value, display: t.display, color: t.color })),
+      100,
+      i => i.color,
+      i => i.display
+    );
+
+    // Table sorting, search, filtering, and empty state
+    let sortKey = "rev";
+    let sortDir = -1;
+
+    function tagClass(oosPct) {
+      if (oosPct >= 20) return "bad";
+      if (oosPct >= 10) return "warn";
+      return "good";
+    }
+
+    function renderTable() {
+      const filter = document.getElementById("riskFilter").value;
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const rows = categories
+        .filter(c => {
+          const matchesQuery = !query || c.category.toLowerCase().includes(query);
+          if (!matchesQuery) return false;
+          if (filter === "high") return c.oosPct >= 20;
+          if (filter === "med") return c.oosPct >= 10 && c.oosPct < 20;
+          if (filter === "low") return c.oosPct < 10;
+          return true;
+        })
+        .sort((a, b) => {
+          const av = a[sortKey], bv = b[sortKey];
+          if (typeof av === "string") return av.localeCompare(bv) * sortDir;
+          return (av - bv) * sortDir;
+        });
+
+      const tbody = document.getElementById("scorecardBody");
+      const empty = document.getElementById("emptyState");
+
+      if (rows.length === 0) {
+        tbody.innerHTML = "";
+        empty.style.display = "flex";
+        return;
+      }
+
+      empty.style.display = "none";
+      tbody.innerHTML = rows.map(c => `
+        <tr>
+          <td class="body-5">${c.category}</td>
+          <td class="num mono body-6">${c.skus}</td>
+          <td class="num mono body-6">${c.oos}</td>
+          <td class="num"><span class="tag mono caption-4 ${tagClass(c.oosPct)}">${c.oosPct.toFixed(1)}%</span></td>
+          <td class="num mono body-6">${c.avgDisc.toFixed(2)}%</td>
+          <td class="num mono body-6">₹${c.rev.toLocaleString("en-IN", { maximumFractionDigits: 0 })}</td>
+          <td class="num mono body-6">${c.wtKg.toFixed(1)}</td>
+          <td class="num mono body-5">₹${c.revPerKg.toFixed(2)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function resetTableView() {
+      sortKey = "rev";
+      sortDir = -1;
+      document.getElementById("riskFilter").value = "all";
+      document.getElementById("searchInput").value = "";
+      renderTable();
+    }
+
+    document.querySelectorAll("th[data-key]").forEach(th => {
+      const sortFn = () => {
+        const key = th.dataset.key;
+        if (sortKey === key) sortDir *= -1;
+        else { sortKey = key; sortDir = key === "category" ? 1 : -1; }
+        renderTable();
+      };
+      th.addEventListener("click", sortFn);
+      th.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortFn(); }
+      });
+    });
+
+    document.getElementById("riskFilter").addEventListener("change", renderTable);
+    document.getElementById("searchInput").addEventListener("input", renderTable);
+    document.getElementById("resetSort").addEventListener("click", resetTableView);
+    document.getElementById("emptyReset").addEventListener("click", resetTableView);
+    renderTable();
+
+    // B7 IntersectionObserver scroll reveals (fires once)
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("revealed");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+    // B11 Tagline word-by-word reveal
+    const taglineCopy = "Just 200 high MRP SKUs absorb over half of the discount budget, while staple stockouts silently drain repeat baskets.";
+    const taglineEl = document.getElementById("taglineReveal");
+    taglineEl.innerHTML = taglineCopy.split(" ").map(w => `<span class="reveal-word">${w}</span>`).join(" ");
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const words = [...taglineEl.querySelectorAll(".reveal-word")];
+    if (reducedMotion) {
+      words.forEach(w => w.classList.add("lit"));
+    } else {
+      const tagObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            words.forEach((w, idx) => {
+              setTimeout(() => w.classList.add("lit"), Math.min(idx * 45, 720));
+            });
+            tagObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.35 });
+      tagObserver.observe(taglineEl);
+    }
+
+    // Active nav highlight on scroll (rAF throttled)
+    const navLinks = [...document.querySelectorAll(".nav-link")];
+    const sections = navLinks.map(l => document.querySelector(l.getAttribute("href"))).filter(Boolean);
+    const navObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(l => l.removeAttribute("aria-current"));
+          const match = navLinks.find(l => l.getAttribute("href") === `#${entry.target.id}`);
+          if (match) match.setAttribute("aria-current", "page");
+        }
+      });
+    }, { rootMargin: "-35% 0px -55% 0px" });
+    sections.forEach(s => navObserver.observe(s));
+  </script>
+</body>
+</html>
