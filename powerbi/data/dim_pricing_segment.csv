@@ -1,0 +1,5 @@
+﻿"pricing_segment","sort_order","short_label","mrp_band","discount_band","recommended_action"
+"Q1: High MRP / High Discount","1","Q1: Margin Risk","MRP >= Rs 200","Disc >= 10%","Audit & shift to cart-threshold promos"
+"Q2: High MRP / Low Discount","2","Q2: Margin Driver","MRP >= Rs 200","Disc < 10%","Protect stock & keep low promo depth"
+"Q3: Low MRP / High Discount","3","Q3: Traffic Builder","MRP < Rs 200","Disc >= 10%","Bundle to lift average order value"
+"Q4: Low MRP / Low Discount","4","Q4: Core Everyday","MRP < Rs 200","Disc < 10%","Maintain availability & price parity"

@@ -1,0 +1,3 @@
+﻿"dataset_view","sort_order","sku_count","oos_skus","oos_rate_pct","avg_discount_pct","potential_revenue_inr","total_discount_value_inr","total_weight_kg"
+"Naive (Pre-Deduplication)","1","3731","453","12.14","7.62","2243080.6","249700.4","6005.85"
+"Deduplicated (Unique SKUs)","2","1800","217","12.06","7.72","1058453.6","115512.4","2915.29"
