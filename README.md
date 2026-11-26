@@ -29,6 +29,9 @@ A business-first SQL & analytics case study evaluating inventory availability, d
 ├── reports/
 │   └── executive_summary.md            # 1-page leadership memo with Impact × Effort plan
 ├── powerbi/
+│   ├── Zepto_Executive_Dashboard.pbip  # Native Power BI Desktop project (open in Power BI Desktop)
+│   ├── Zepto_Executive_Dashboard.Report/        # 3-page report layout + registered Zepto theme
+│   ├── Zepto_Executive_Dashboard.SemanticModel/ # Star-schema model.bim + 20 DAX measures
 │   ├── data/                           # Pre-cleaned star schema CSVs (1,800 unique SKUs)
 │   ├── measures.dax                    # Complete DAX measures library (6 Display Folders)
 │   ├── transform_zepto.pq              # Power Query (M) ETL script matching SQL logic
@@ -56,7 +59,7 @@ Using `ROW_NUMBER()` over a normalized SKU fingerprint (`LOWER(TRIM(name))`, pri
    - `01_schema_and_load.sql` (and load `data/zepto_v2.csv` via `\copy`)
    - `02_data_cleaning_and_audit.sql`
    - `03_business_analysis.sql`
-2. **Power BI Executive Dashboard:** Follow [powerbi/README.md](powerbi/README.md) to load the pre-cleaned star schema (`powerbi/data/*.csv`), apply [powerbi/zepto_theme.json](powerbi/zepto_theme.json), and add the DAX measures from [powerbi/measures.dax](powerbi/measures.dax).
+2. **Power BI Executive Dashboard (Native Desktop Project):** Open [powerbi/Zepto_Executive_Dashboard.pbip](powerbi/Zepto_Executive_Dashboard.pbip) directly in **Power BI Desktop** (`File → Open report → Browse reports`), then click **Refresh** on the Home ribbon to load all 4 star-schema tables from `powerbi/data/`. See [powerbi/README.md](powerbi/README.md) for layout details.
 3. **HTML Dashboard:** Open [dashboard/zepto_dashboard.html](dashboard/zepto_dashboard.html) in any browser — no server or internet connection required.
 4. **Executive Memo:** Read [reports/executive_summary.md](reports/executive_summary.md) for the full findings, prioritized recommendations, and explicit snapshot data limitations.
 

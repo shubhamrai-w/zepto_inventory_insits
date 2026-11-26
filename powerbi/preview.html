@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zepto Executive Dashboard — Power BI Interactive Report</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #F8F7FB;
+      --bg-outspace: #EDEBF3;
+      --bg-card: #FFFFFF;
+      --border: #E5E7EB;
+      --plum: #5B21B6;
+      --plum-soft: #F3E8FF;
+      --indigo-dark: #1E1B4B;
+      --teal: #0D9488;
+      --rose: #E11D48;
+      --amber: #D97706;
+      --blue: #2563EB;
+      --slate: #475569;
+      --muted: #64748B;
+      --text: #18181B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-outspace);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Power BI Top Header Bar */
+    .pbi-header {
+      background: var(--indigo-dark);
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 2px 6px rgba(30, 27, 75, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .pbi-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .pbi-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #1E1B4B;
+      letter-spacing: -0.04em;
+    }
+    .pbi-title h1 {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .pbi-title span {
+      font-size: 11px;
+      color: #C4B5FD;
+    }
+    .pbi-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .pbi-badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #F3E8FF;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .btn-reset {
+      background: #fff;
+      color: var(--indigo-dark);
+      border: none;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: var(--plum-soft); }
+
+    /* Main Workspace Canvas */
+    .pbi-shell {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 14px auto 0;
+      padding: 0 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Slicer Strip */
+    .slicer-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .slicer {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slicer label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .slicer select {
+      background: var(--bg-canvas);
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      color: var(--indigo-dark);
+      font-weight: 500;
+    }
+    .filter-count {
+      font-size: 11px;
+      color: var(--slate);
+      padding: 6px 10px;
+      background: var(--plum-soft);
+      border-radius: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Canvas Page Container */
+    .page-canvas {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .page-canvas.active { display: flex; }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .kpi-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .kpi-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--plum);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-card.teal { border-top-color: var(--teal); }
+    .kpi-card.rose { border-top-color: var(--rose); }
+    .kpi-card.amber { border-top-color: var(--amber); }
+    .kpi-card.blue { border-top-color: var(--blue); }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--indigo-dark);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--slate);
+      margin-top: 3px;
+    }
+
+    /* Visual Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .grid-asymmetric {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 12px;
+    }
+    .visual-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 290px;
+    }
+    .visual-card.tall { min-height: 330px; }
+    .visual-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--indigo-dark);
+      margin-bottom: 2px;
+    }
+    .visual-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .chart-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 220px;
+    }
+
+    /* Data Table */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 310px;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--plum-soft);
+      color: var(--indigo-dark);
+      font-weight: 600;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #DDD6FE;
+      white-space: nowrap;
+    }
+    thead th.num, tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tbody td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      color: #1E293B;
+    }
+    tbody tr:nth-child(even) { background: var(--bg-canvas); }
+    tbody tr:hover { background: #F5F3FF; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .pill-rose { background: #FFE4E6; color: #BE123C; }
+    .pill-amber { background: #FEF3C7; color: #B45309; }
+    .pill-teal { background: #CCFBF1; color: #0F766E; }
+    .pill-plum { background: #F3E8FF; color: #5B21B6; }
+
+    /* Bottom Power BI Page Tabs Bar */
+    .pbi-tabs {
+      background: #FFFFFF;
+      border-top: 1px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 16px;
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+    }
+    .pbi-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pbi-tab:hover { color: var(--indigo-dark); background: var(--bg-canvas); }
+    .pbi-tab.active {
+      color: var(--plum);
+      border-bottom-color: var(--plum);
+      background: #FAF5FF;
+    }
+    .pbi-tab-spacer { flex: 1; }
+    .pbi-status {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-5, .kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-asymmetric, .slicer-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="pbi-header">
+    <div class="pbi-brand">
+      <div class="pbi-logo">PBI</div>
+      <div class="pbi-title">
+        <h1>Zepto Quick-Commerce Inventory &amp; Pricing Strategy</h1>
+        <span>Live Star-Schema Model · powerbi/data/*.csv · Theme: Zepto Executive Dark-Plum</span>
+      </div>
+    </div>
+    <div class="pbi-actions">
+      <span class="pbi-badge">Interactive 3-Page Preview</span>
+      <button class="btn-reset" id="resetBtn" type="button">Reset Filters</button>
+    </div>
+  </header>
+
+  <main class="pbi-shell">
+    <!-- Cross-Filtering Slicers -->
+    <section class="slicer-bar" aria-label="Report Slicers">
+      <div class="slicer">
+        <label for="catFilter">Category</label>
+        <select id="catFilter"><option value="">All Categories</option></select>
+      </div>
+      <div class="slicer">
+        <label for="stockFilter">Stock Status</label>
+        <select id="stockFilter">
+          <option value="">All Stock Statuses</option>
+          <option value="In Stock">In Stock</option>
+          <option value="Out of Stock">Out of Stock</option>
+        </select>
+      </div>
+      <div class="slicer">
+        <label for="abcFilter">ABC / Pareto Tier</label>
+        <select id="abcFilter"><option value="">All ABC Tiers</option></select>
+      </div>
+      <div class="slicer">
+        <label for="segFilter">Pricing Quadrant</label>
+        <select id="segFilter"><option value="">All Quadrants</option></select>
+      </div>
+      <div class="filter-count" id="filterCount">Loading SKUs…</div>
+    </section>
+
+    <!-- PAGE 1: Executive Overview -->
+    <section class="page-canvas active" id="page-overview">
+      <div class="kpi-grid kpi-5">
+        <div class="kpi-card">
+          <div class="kpi-label">Potential Inventory Value</div>
+          <div class="kpi-value" id="kpiValue">—</div>
+          <div class="kpi-sub" id="kpiValueSub">—</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">Deduplicated SKUs</div>
+          <div class="kpi-value" id="kpiSkus">—</div>
+          <div class="kpi-sub" id="kpiSkusSub">—</div>
+        </div>
+        <div class="kpi-card rose">
+          <div class="kpi-label">Out-of-Stock Rate</div>
+          <div class="kpi-value" id="kpiOos">—</div>
+          <div class="kpi-sub" id="kpiOosSub">—</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">Total Discount Pool</div>
+          <div class="kpi-value" id="kpiDisc">—</div>
+          <div class="kpi-sub" id="kpiDiscSub">—</div>
+        </div>
+        <div class="kpi-card teal">
+          <div class="kpi-label">Shelf Efficiency (₹ / kg)</div>
+          <div class="kpi-value" id="kpiRevKg">—</div>
+          <div class="kpi-sub" id="kpiWeightSub">—</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="visual-card">
+          <div class="visual-title">Potential Inventory Value by Category (₹)</div>
+          <div class="visual-sub">Click any bar to cross-filter the entire report</div>
+          <div class="chart-wrap"><canvas id="chartCatValue"></canvas></div>
+        </div>
+        <div class="visual-card">
+          <div class="visual-title">Out-of-Stock Rate by Category (%)</div>
+          <div class="visual-sub">Color threshold: ≥20% High Risk (rose), ≥12% Elevated (amber), &lt;12% Healthy (teal)</div>
+          <div class="chart-wrap"><canvas id="chartCatOos"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="visual-card">
+          <div class="visual-title">Pareto / ABC Value Concentration</div>
+          <div class="visual-sub">Top 70% (Tier A), next 20% (Tier B), bottom 10% (Tier C) of catalog value</div>
+          <div class="chart-wrap"><canvas id="chartAbc"></canvas></div>
+        </div>
+        <div class="visual-card">
+          <div class="visual-title">Dark-Store Shelf Efficiency (₹ per kg)</div>
+          <div class="visual-sub">Potential inventory value generated per kilogram of shelf weight</div>
+          <div class="chart-wrap"><canvas id="chartRevKg"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: Pricing & Discount Leakage -->
+    <section class="page-canvas" id="page-pricing">
+      <div class="kpi-grid kpi-4">
+        <div class="kpi-card rose">
+          <div class="kpi-label">Q1 Discount Spend (High MRP / High Disc)</div>
+          <div class="kpi-value" id="kpiQ1Spend">—</div>
+          <div class="kpi-sub">MRP ≥ ₹200 &amp; Discount ≥ 10%</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">Q1 Share of Discount Pool</div>
+          <div class="kpi-value" id="kpiQ1Share">—</div>
+          <div class="kpi-sub" id="kpiQ1ShareSub">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Q1 SKU Count</div>
+          <div class="kpi-value" id="kpiQ1Count">—</div>
+          <div class="kpi-sub">Highest margin-leakage cohort</div>
+        </div>
+        <div class="kpi-card teal">
+          <div class="kpi-label">Average Discount %</div>
+          <div class="kpi-value" id="kpiAvgDisc">—</div>
+          <div class="kpi-sub" id="kpiAvgMrpSub">—</div>
+        </div>
+      </div>
+
+      <div class="grid-asymmetric">
+        <div class="visual-card tall">
+          <div class="visual-title">Discount Spend by 2×2 Pricing Quadrant (₹)</div>
+          <div class="visual-sub">Click a quadrant bar to filter the SKU scatter plot &amp; table</div>
+          <div class="chart-wrap"><canvas id="chartQuadBar"></canvas></div>
+        </div>
+        <div class="visual-card tall">
+          <div class="visual-title">MRP vs. Discount % — SKU Leakage Map</div>
+          <div class="visual-sub">Reference thresholds: MRP ₹200 &amp; Discount 10%</div>
+          <div class="chart-wrap"><canvas id="chartScatter"></canvas></div>
+        </div>
+      </div>
+
+      <div class="visual-card" style="min-height:auto;">
+        <div class="visual-title">Quadrant Action Matrix</div>
+        <div class="visual-sub">Recommended pricing &amp; promo governance by segment</div>
+        <div class="table-wrap">
+          <table id="quadTable">
+            <thead>
+              <tr>
+                <th>Pricing Quadrant</th>
+                <th class="num">SKUs</th>
+                <th class="num">Avg MRP</th>
+                <th class="num">Avg Disc %</th>
+                <th class="num">Discount Spend</th>
+                <th class="num">Share %</th>
+                <th>Recommended Action</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: Replenishment Risk & Data Hygiene Audit -->
+    <section class="page-canvas" id="page-audit">
+      <div class="kpi-grid kpi-4">
+        <div class="kpi-card rose">
+          <div class="kpi-label">Naive Pre-Dedup Value</div>
+          <div class="kpi-value" id="kpiNaiveVal">—</div>
+          <div class="kpi-sub">3,731 valid rows before dedup</div>
+        </div>
+        <div class="kpi-card teal">
+          <div class="kpi-label">Deduplicated True Value</div>
+          <div class="kpi-value" id="kpiTrueVal">—</div>
+          <div class="kpi-sub">1,800 unique SKUs (1,931 dups removed)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Double-Counting Inflation Prevented</div>
+          <div class="kpi-value" id="kpiInflation">—</div>
+          <div class="kpi-sub">Cross-category catalog mirrors removed</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">High-MRP OOS Priority SKUs (&gt;₹300)</div>
+          <div class="kpi-value" id="kpiHighOos">—</div>
+          <div class="kpi-sub" id="kpiMissingWtSub">—</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="visual-card">
+          <div class="visual-title">Naive vs. Deduplicated Inventory Value (₹)</div>
+          <div class="visual-sub">Quantifying the impact of SQL / Power Query deduplication</div>
+          <div class="chart-wrap"><canvas id="chartAudit"></canvas></div>
+        </div>
+        <div class="visual-card">
+          <div class="visual-title">Weight Tier Profile — SKUs vs. Total Weight (kg)</div>
+          <div class="visual-sub">Dark-store pick efficiency vs. bulk storage footprint</div>
+          <div class="chart-wrap"><canvas id="chartWeightTier"></canvas></div>
+        </div>
+      </div>
+
+      <div class="visual-card" style="min-height:auto;">
+        <div class="visual-title">High-MRP Out-of-Stock Priority List (&gt;₹300)</div>
+        <div class="visual-sub">Immediate replenishment targets filtered by active slicers</div>
+        <div class="table-wrap">
+          <table id="oosTable">
+            <thead>
+              <tr>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th class="num">MRP</th>
+                <th class="num">Disc %</th>
+                <th class="num">Selling Price</th>
+                <th class="num">Weight (g)</th>
+                <th>ABC / Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="pbi-tabs" aria-label="Report Pages">
+    <button class="pbi-tab active" data-page="page-overview" type="button">Executive Overview</button>
+    <button class="pbi-tab" data-page="page-pricing" type="button">Pricing &amp; Discount Leakage</button>
+    <button class="pbi-tab" data-page="page-audit" type="button">Replenishment &amp; Data Audit</button>
+    <div class="pbi-tab-spacer"></div>
+    <div class="pbi-status" id="statusText">Dataset ready</div>
+  </nav>
+
+  <script>
+    const COLORS = {
+      plum: "#5B21B6",
+      teal: "#0D9488",
+      rose: "#E11D48",
+      amber: "#D97706",
+      blue: "#2563EB",
+      violet: "#7C3AED",
+      emerald: "#059669",
+      slate: "#475569"
+    };
+
+    const SEG_COLORS = {
+      "Q1: High MRP / High Discount": COLORS.rose,
+      "Q2: High MRP / Low Discount": COLORS.teal,
+      "Q3: Low MRP / High Discount": COLORS.amber,
+      "Q4: Low MRP / Low Discount": COLORS.blue
+    };
+
+    let factData = [];
+    let dimSeg = [];
+    let auditData = [];
+    const charts = {};
+
+    function parseCsv(text) {
+      const lines = text.trim().split(/\r?\n/);
+      const headers = parseCsvLine(lines[0]);
+      return lines.slice(1).map(line => {
+        const vals = parseCsvLine(line);
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = vals[i] ?? "");
+        return obj;
+      });
+    }
+
+    function parseCsvLine(line) {
+      const res = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          res.push(cur); cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      res.push(cur);
+      return res;
+    }
+
+    const fmtINR = (n, decimals = 0) =>
+      "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    const fmtPct = (n, decimals = 1) => `${Number(n || 0).toFixed(decimals)}%`;
+
+    function getFilteredRows() {
+      const cat = document.getElementById("catFilter").value;
+      const stock = document.getElementById("stockFilter").value;
+      const abc = document.getElementById("abcFilter").value;
+      const seg = document.getElementById("segFilter").value;
+      return factData.filter(r =>
+        (!cat || r.category === cat) &&
+        (!stock || r.stock_status === stock) &&
+        (!abc || r.abc_tier === abc) &&
+        (!seg || r.pricing_segment === seg)
+      );
+    }
+
+    function destroyOrCreate(key, canvasId, config) {
+      if (charts[key]) charts[key].destroy();
+      charts[key] = new Chart(document.getElementById(canvasId), config);
+    }
+
+    function renderAll() {
+      const rows = getFilteredRows();
+      document.getElementById("filterCount").textContent = `${rows.length.toLocaleString("en-IN")} / ${factData.length.toLocaleString("en-IN")} SKUs`;
+
+      // Aggregations
+      const totalSkus = rows.length;
+      const oosRows = rows.filter(r => r.out_of_stock);
+      const oosCount = oosRows.length;
+      const oosRate = totalSkus ? (100 * oosCount / totalSkus) : 0;
+      const totalVal = rows.reduce((s, r) => s + r.potential_revenue_inr, 0);
+      const totalDisc = rows.reduce((s, r) => s + r.discount_value_inr, 0);
+      const totalWt = rows.reduce((s, r) => s + r.total_weight_kg, 0);
+      const avgDisc = totalSkus ? rows.reduce((s, r) => s + r.discount_pct, 0) / totalSkus : 0;
+      const avgMrp = totalSkus ? rows.reduce((s, r) => s + r.mrp_inr, 0) / totalSkus : 0;
+      const revPerKg = totalWt > 0 ? totalVal / totalWt : 0;
+
+      // Page 1 KPIs
+      document.getElementById("kpiValue").textContent = totalVal >= 100000 ? `₹${(totalVal / 100000).toFixed(2)}L` : fmtINR(totalVal);
+      document.getElementById("kpiValueSub").textContent = `${fmtINR(totalVal, 0)} exact`;
+      document.getElementById("kpiSkus").textContent = totalSkus.toLocaleString("en-IN");
+      document.getElementById("kpiSkusSub").textContent = `${(totalSkus - oosCount).toLocaleString("en-IN")} in stock`;
+      document.getElementById("kpiOos").textContent = fmtPct(oosRate, 2);
+      document.getElementById("kpiOos").style.color = oosRate >= 20 ? COLORS.rose : oosRate >= 12 ? COLORS.amber : COLORS.teal;
+      document.getElementById("kpiOosSub").textContent = `${oosCount} SKUs unavailable`;
+      document.getElementById("kpiDisc").textContent = fmtINR(totalDisc);
+      document.getElementById("kpiDiscSub").textContent = `Avg ${fmtPct(avgDisc, 2)} markdown`;
+      document.getElementById("kpiRevKg").textContent = fmtINR(revPerKg, 2);
+      document.getElementById("kpiWeightSub").textContent = `${totalWt.toLocaleString("en-IN", { maximumFractionDigits: 1 })} kg shelf weight`;
+
+      // By category
+      const catMap = {};
+      rows.forEach(r => {
+        if (!catMap[r.category]) catMap[r.category] = { val: 0, wt: 0, skus: 0, oos: 0 };
+        catMap[r.category].val += r.potential_revenue_inr;
+        catMap[r.category].wt += r.total_weight_kg;
+        catMap[r.category].skus += 1;
+        if (r.out_of_stock) catMap[r.category].oos += 1;
+      });
+      const catByVal = Object.entries(catMap).sort((a, b) => b[1].val - a[1].val);
+      const catByOos = Object.entries(catMap).map(([k, v]) => [k, v.skus ? 100 * v.oos / v.skus : 0]).sort((a, b) => b[1] - a[1]);
+      const catByEff = Object.entries(catMap).map(([k, v]) => [k, v.wt > 0 ? v.val / v.wt : 0]).sort((a, b) => b[1] - a[1]);
+
+      destroyOrCreate("catVal", "chartCatValue", {
+        type: "bar",
+        data: {
+          labels: catByVal.map(d => d[0]),
+          datasets: [{
+            label: "Potential Value (₹)",
+            data: catByVal.map(d => Math.round(d[1].val)),
+            backgroundColor: COLORS.plum,
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, els) => {
+            if (!els.length) return;
+            const picked = catByVal[els[0].index][0];
+            const sel = document.getElementById("catFilter");
+            sel.value = sel.value === picked ? "" : picked;
+            renderAll();
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: c => fmtINR(c.raw) } }
+          },
+          scales: {
+            x: { ticks: { callback: v => "₹" + (v / 1000).toFixed(0) + "k" }, grid: { color: "#E2E8F0" } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      destroyOrCreate("catOos", "chartCatOos", {
+        type: "bar",
+        data: {
+          labels: catByOos.map(d => d[0]),
+          datasets: [{
+            label: "OOS Rate %",
+            data: catByOos.map(d => Number(d[1].toFixed(1))),
+            backgroundColor: catByOos.map(d => d[1] >= 20 ? COLORS.rose : d[1] >= 12 ? COLORS.amber : COLORS.teal),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, els) => {
+            if (!els.length) return;
+            const picked = catByOos[els[0].index][0];
+            const sel = document.getElementById("catFilter");
+            sel.value = sel.value === picked ? "" : picked;
+            renderAll();
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: c => `${c.raw}% out of stock` } }
+          },
+          scales: {
+            x: { ticks: { callback: v => v + "%" }, grid: { color: "#E2E8F0" } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      // ABC Donut
+      const abcOrder = ["A (Top 70% Value)", "B (Next 20% Value)", "C (Bottom 10% Value)"];
+      const abcVals = abcOrder.map(t => rows.filter(r => r.abc_tier === t).reduce((s, r) => s + r.potential_revenue_inr, 0));
+      destroyOrCreate("abc", "chartAbc", {
+        type: "doughnut",
+        data: {
+          labels: abcOrder,
+          datasets: [{
+            data: abcVals.map(v => Math.round(v)),
+            backgroundColor: [COLORS.plum, COLORS.teal, "#CBD5E1"],
+            borderWidth: 2,
+            borderColor: "#FFFFFF"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "60%",
+          onClick: (_, els) => {
+            if (!els.length) return;
+            const picked = abcOrder[els[0].index];
+            const sel = document.getElementById("abcFilter");
+            sel.value = sel.value === picked ? "" : picked;
+            renderAll();
+          },
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: { callbacks: { label: c => `${c.label}: ${fmtINR(c.raw)}` } }
+          }
+        }
+      });
+
+      // Shelf Efficiency
+      destroyOrCreate("revKg", "chartRevKg", {
+        type: "bar",
+        data: {
+          labels: catByEff.map(d => d[0]),
+          datasets: [{
+            label: "₹ / kg",
+            data: catByEff.map(d => Number(d[1].toFixed(2))),
+            backgroundColor: COLORS.teal,
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: c => `₹${c.raw.toFixed(2)} / kg` } }
+          },
+          scales: {
+            x: { ticks: { maxRotation: 30, minRotation: 15, font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { callback: v => "₹" + v }, grid: { color: "#E2E8F0" } }
+          }
+        }
+      });
+
+      // PAGE 2: Pricing & Discount Leakage
+      const q1Rows = rows.filter(r => r.pricing_segment === "Q1: High MRP / High Discount");
+      const q1Spend = q1Rows.reduce((s, r) => s + r.discount_value_inr, 0);
+      const q1Share = totalDisc > 0 ? 100 * q1Spend / totalDisc : 0;
+      document.getElementById("kpiQ1Spend").textContent = fmtINR(q1Spend);
+      document.getElementById("kpiQ1Share").textContent = fmtPct(q1Share, 1);
+      document.getElementById("kpiQ1ShareSub").textContent = `of ${fmtINR(totalDisc)} total pool`;
+      document.getElementById("kpiQ1Count").textContent = q1Rows.length.toLocaleString("en-IN");
+      document.getElementById("kpiAvgDisc").textContent = fmtPct(avgDisc, 2);
+      document.getElementById("kpiAvgMrpSub").textContent = `Avg MRP ${fmtINR(avgMrp, 0)}`;
+
+      const segStats = dimSeg.map(s => {
+        const sRows = rows.filter(r => r.pricing_segment === s.pricing_segment);
+        const spend = sRows.reduce((sum, r) => sum + r.discount_value_inr, 0);
+        const avgS = sRows.length ? sRows.reduce((sum, r) => sum + r.mrp_inr, 0) / sRows.length : 0;
+        const avgD = sRows.length ? sRows.reduce((sum, r) => sum + r.discount_pct, 0) / sRows.length : 0;
+        return { ...s, count: sRows.length, spend, avgMrp: avgS, avgDisc: avgD, share: totalDisc > 0 ? 100 * spend / totalDisc : 0 };
+      });
+
+      destroyOrCreate("quadBar", "chartQuadBar", {
+        type: "bar",
+        data: {
+          labels: segStats.map(s => s.short_label),
+          datasets: [{
+            label: "Discount Spend (₹)",
+            data: segStats.map(s => Math.round(s.spend)),
+            backgroundColor: segStats.map(s => SEG_COLORS[s.pricing_segment] || COLORS.plum),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, els) => {
+            if (!els.length) return;
+            const picked = segStats[els[0].index].pricing_segment;
+            const sel = document.getElementById("segFilter");
+            sel.value = sel.value === picked ? "" : picked;
+            renderAll();
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: c => `${fmtINR(c.raw)} (${fmtPct(segStats[c.dataIndex].share, 1)})` } }
+          },
+          scales: {
+            x: { ticks: { callback: v => "₹" + (v / 1000).toFixed(0) + "k" }, grid: { color: "#E2E8F0" } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      // Scatter Plot with reference lines plugin
+      const refLinePlugin = {
+        id: "refLines",
+        afterDraw(chart) {
+          const { ctx, chartArea: { left, right, top, bottom }, scales: { x, y } } = chart;
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "#94A3B8";
+          ctx.lineWidth = 1;
+          const x200 = x.getPixelForValue(200);
+          if (x200 >= left && x200 <= right) {
+            ctx.beginPath(); ctx.moveTo(x200, top); ctx.lineTo(x200, bottom); ctx.stroke();
+          }
+          const y10 = y.getPixelForValue(10);
+          if (y10 >= top && y10 <= bottom) {
+            ctx.beginPath(); ctx.moveTo(left, y10); ctx.lineTo(right, y10); ctx.stroke();
+          }
+          ctx.restore();
+        }
+      };
+
+      const scatterDatasets = dimSeg.map(s => ({
+        label: s.short_label,
+        data: rows.filter(r => r.pricing_segment === s.pricing_segment && r.mrp_inr <= 1000).map(r => ({
+          x: r.mrp_inr,
+          y: r.discount_pct,
+          name: r.name,
+          spend: r.discount_value_inr
+        })),
+        backgroundColor: (SEG_COLORS[s.pricing_segment] || COLORS.plum) + "AA",
+        pointRadius: 3.5,
+        pointHoverRadius: 6
+      }));
+
+      destroyOrCreate("scatter", "chartScatter", {
+        type: "scatter",
+        data: { datasets: scatterDatasets },
+        plugins: [refLinePlugin],
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } },
+            tooltip: {
+              callbacks: {
+                label: c => `${c.raw.name} — MRP ${fmtINR(c.raw.x)}, ${c.raw.y}% off (${fmtINR(c.raw.spend)} pool)`
+              }
+            }
+          },
+          scales: {
+            x: { title: { display: true, text: "MRP (₹, capped at ₹1,000 for readability)" }, grid: { color: "#F1F5F9" } },
+            y: { title: { display: true, text: "Discount %" }, grid: { color: "#F1F5F9" } }
+          }
+        }
+      });
+
+      const qBody = document.querySelector("#quadTable tbody");
+      qBody.innerHTML = segStats.map(s => `
+        <tr>
+          <td><strong>${s.pricing_segment}</strong></td>
+          <td class="num">${s.count}</td>
+          <td class="num">${fmtINR(s.avgMrp, 2)}</td>
+          <td class="num">${fmtPct(s.avgDisc, 2)}</td>
+          <td class="num">${fmtINR(s.spend)}</td>
+          <td class="num"><span class="pill ${s.short_label.includes('Q1') ? 'pill-rose' : s.short_label.includes('Q2') ? 'pill-teal' : s.short_label.includes('Q3') ? 'pill-amber' : 'pill-plum'}">${fmtPct(s.share, 1)}</span></td>
+          <td>${s.recommended_action}</td>
+        </tr>
+      `).join("");
+
+      // PAGE 3: Data Audit & Replenishment
+      const naiveRow = auditData.find(a => a.dataset_view.includes("Naive"));
+      const uniqRow = auditData.find(a => a.dataset_view.includes("Deduplicated"));
+      const naiveVal = naiveRow ? naiveRow.potential_revenue_inr : 0;
+      const uniqVal = uniqRow ? uniqRow.potential_revenue_inr : 0;
+      const inflation = uniqVal > 0 ? 100 * (naiveVal - uniqVal) / uniqVal : 0;
+
+      const highMrpOos = oosRows.filter(r => r.mrp_inr > 300).sort((a, b) => b.mrp_inr - a.mrp_inr);
+      const missingWtCount = rows.filter(r => r.has_missing_weight).length;
+
+      document.getElementById("kpiNaiveVal").textContent = `₹${(naiveVal / 100000).toFixed(2)}L`;
+      document.getElementById("kpiTrueVal").textContent = `₹${(uniqVal / 100000).toFixed(2)}L`;
+      document.getElementById("kpiInflation").textContent = `+${inflation.toFixed(1)}%`;
+      document.getElementById("kpiHighOos").textContent = highMrpOos.length;
+      document.getElementById("kpiMissingWtSub").textContent = `${missingWtCount} SKUs flagged missing weight`;
+
+      destroyOrCreate("audit", "chartAudit", {
+        type: "bar",
+        data: {
+          labels: auditData.map(a => a.dataset_view),
+          datasets: [{
+            label: "Potential Value (₹)",
+            data: auditData.map(a => Math.round(a.potential_revenue_inr)),
+            backgroundColor: [COLORS.rose, COLORS.teal],
+            borderRadius: 6,
+            barThickness: 56
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: c => fmtINR(c.raw) } }
+          },
+          scales: {
+            y: { ticks: { callback: v => "₹" + (v / 100000).toFixed(1) + "L" }, grid: { color: "#E2E8F0" } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      const tiers = ["Low (<1 kg)", "Medium (1-5 kg)", "Bulk (>=5 kg)", "Unknown"];
+      const tierSkus = tiers.map(t => rows.filter(r => r.weight_tier === t).length);
+      const tierWt = tiers.map(t => Math.round(rows.filter(r => r.weight_tier === t).reduce((s, r) => s + r.total_weight_kg, 0)));
+      destroyOrCreate("weightTier", "chartWeightTier", {
+        type: "bar",
+        data: {
+          labels: tiers,
+          datasets: [
+            { label: "SKU Count", data: tierSkus, backgroundColor: COLORS.plum, borderRadius: 4, yAxisID: "y" },
+            { label: "Total Weight (kg)", data: tierWt, backgroundColor: COLORS.amber, borderRadius: 4, yAxisID: "y1" }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            y: { position: "left", title: { display: true, text: "SKUs" }, grid: { color: "#E2E8F0" } },
+            y1: { position: "right", title: { display: true, text: "Weight (kg)" }, grid: { drawOnChartArea: false } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      const oosBody = document.querySelector("#oosTable tbody");
+      oosBody.innerHTML = highMrpOos.length
+        ? highMrpOos.slice(0, 30).map(r => `
+          <tr>
+            <td><strong>${r.name}</strong></td>
+            <td>${r.category}</td>
+            <td class="num">${fmtINR(r.mrp_inr, 2)}</td>
+            <td class="num">${fmtPct(r.discount_pct, 0)}</td>
+            <td class="num">${fmtINR(r.selling_price_inr, 2)}</td>
+            <td class="num">${r.weight_gms.toLocaleString("en-IN")}</td>
+            <td><span class="pill pill-rose">Out of Stock</span></td>
+          </tr>`).join("")
+        : `<tr><td colspan="7" style="text-align:center;color:#64748B;padding:18px;">No high-MRP (&gt;₹300) out-of-stock SKUs match the current filters.</td></tr>`;
+    }
+
+    function populateSelect(id, values) {
+      const sel = document.getElementById(id);
+      values.sort().forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function init() {
+      const [factTxt, segTxt, auditTxt] = await Promise.all([
+        fetch("./data/fact_inventory.csv").then(r => r.text()),
+        fetch("./data/dim_pricing_segment.csv").then(r => r.text()),
+        fetch("./data/fact_data_audit.csv").then(r => r.text())
+      ]);
+
+      factData = parseCsv(factTxt).map(r => ({
+        ...r,
+        mrp_inr: +r.mrp_inr,
+        discount_pct: +r.discount_pct,
+        selling_price_inr: +r.selling_price_inr,
+        available_qty: +r.available_qty,
+        weight_gms: +r.weight_gms,
+        out_of_stock: String(r.out_of_stock).toUpperCase() === "TRUE",
+        has_missing_weight: String(r.has_missing_weight).toUpperCase() === "TRUE",
+        potential_revenue_inr: +r.potential_revenue_inr,
+        discount_value_inr: +r.discount_value_inr,
+        total_weight_kg: +r.total_weight_kg
+      }));
+      dimSeg = parseCsv(segTxt).sort((a, b) => (+a.sort_order) - (+b.sort_order));
+      auditData = parseCsv(auditTxt).map(r => ({
+        ...r,
+        potential_revenue_inr: +r.potential_revenue_inr,
+        total_discount_value_inr: +r.total_discount_value_inr,
+        total_weight_kg: +r.total_weight_kg
+      }));
+
+      populateSelect("catFilter", [...new Set(factData.map(r => r.category))]);
+      populateSelect("abcFilter", [...new Set(factData.map(r => r.abc_tier))]);
+      populateSelect("segFilter", dimSeg.map(s => s.pricing_segment));
+
+      ["catFilter", "stockFilter", "abcFilter", "segFilter"].forEach(id =>
+        document.getElementById(id).addEventListener("change", renderAll)
+      );
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        ["catFilter", "stockFilter", "abcFilter", "segFilter"].forEach(id =>
+          document.getElementById(id).value = ""
+        );
+        renderAll();
+      });
+
+      document.querySelectorAll(".pbi-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".pbi-tab").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".page-canvas").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.page).classList.add("active");
+          setTimeout(() => Object.values(charts).forEach(c => c.resize()), 50);
+        });
+      });
+
+      document.getElementById("statusText").textContent = `Loaded ${factData.length.toLocaleString("en-IN")} unique SKUs from powerbi/data/`;
+      renderAll();
+    }
+
+    init().catch(err => {
+      document.getElementById("statusText").textContent = "Error loading CSVs: " + err.message;
+      console.error(err);
+    });
+  </script>
+</body>
+</html>

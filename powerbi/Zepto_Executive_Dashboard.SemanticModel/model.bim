@@ -1,0 +1,568 @@
+{
+    "name":  "Zepto_Executive_Dashboard",
+    "compatibilityLevel":  1550,
+    "model":  {
+                  "culture":  "en-US",
+                  "dataAccessOptions":  {
+                                            "legacyRedirects":  true,
+                                            "returnErrorValuesAsNull":  true
+                                        },
+                  "defaultPowerBIDataSourceVersion":  "powerBI_V3",
+                  "tables":  [
+                                 {
+                                     "name":  "fact_inventory",
+                                     "columns":  [
+                                                     {
+                                                         "name":  "sku_id",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "sku_id",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "category",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "category",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "name",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "name",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "mrp_inr",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "mrp_inr",
+                                                         "formatString":  "\"₹\"#,##0.00",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "discount_pct",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "discount_pct",
+                                                         "formatString":  "0.00",
+                                                         "summarizeBy":  "average"
+                                                     },
+                                                     {
+                                                         "name":  "selling_price_inr",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "selling_price_inr",
+                                                         "formatString":  "\"₹\"#,##0.00",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "available_qty",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "available_qty",
+                                                         "summarizeBy":  "sum"
+                                                     },
+                                                     {
+                                                         "name":  "weight_gms",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "weight_gms",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "out_of_stock",
+                                                         "dataType":  "boolean",
+                                                         "sourceColumn":  "out_of_stock",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "stock_status",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "stock_status",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "pack_quantity",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "pack_quantity",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "has_missing_weight",
+                                                         "dataType":  "boolean",
+                                                         "sourceColumn":  "has_missing_weight",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "potential_revenue_inr",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "potential_revenue_inr",
+                                                         "formatString":  "\"₹\"#,##0.00",
+                                                         "summarizeBy":  "sum"
+                                                     },
+                                                     {
+                                                         "name":  "discount_value_inr",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "discount_value_inr",
+                                                         "formatString":  "\"₹\"#,##0.00",
+                                                         "summarizeBy":  "sum"
+                                                     },
+                                                     {
+                                                         "name":  "mrp_value_inr",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "mrp_value_inr",
+                                                         "formatString":  "\"₹\"#,##0.00",
+                                                         "summarizeBy":  "sum"
+                                                     },
+                                                     {
+                                                         "name":  "total_weight_kg",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "total_weight_kg",
+                                                         "formatString":  "#,##0.00",
+                                                         "summarizeBy":  "sum"
+                                                     },
+                                                     {
+                                                         "name":  "weight_tier",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "weight_tier",
+                                                         "sortByColumn":  "weight_tier_sort",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "weight_tier_sort",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "weight_tier_sort",
+                                                         "isHidden":  true,
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "pricing_segment",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "pricing_segment",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "abc_tier",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "abc_tier",
+                                                         "sortByColumn":  "abc_tier_sort",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "abc_tier_sort",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "abc_tier_sort",
+                                                         "isHidden":  true,
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "price_per_100g_inr",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "price_per_100g_inr",
+                                                         "formatString":  "\"₹\"#,##0.00",
+                                                         "summarizeBy":  "average"
+                                                     }
+                                                 ],
+                                     "partitions":  [
+                                                        {
+                                                            "name":  "fact_inventory",
+                                                            "mode":  "import",
+                                                            "source":  {
+                                                                           "type":  "m",
+                                                                           "expression":  [
+                                                                                              "let",
+                                                                                              "    Source = Csv.Document(File.Contents(\"C:\\Users\\LENOVO\\OneDrive\\文档\\Zepto_inventry_and _Bussiness_analysis\\powerbi\\data\\fact_inventory.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                                                                                              "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                                                                                              "    ChangedType = Table.TransformColumnTypes(PromotedHeaders, {{\"sku_id\", Int64.Type}, {\"category\", type text}, {\"name\", type text}, {\"mrp_inr\", type number}, {\"discount_pct\", type number}, {\"selling_price_inr\", type number}, {\"available_qty\", Int64.Type}, {\"weight_gms\", type number}, {\"out_of_stock\", type logical}, {\"stock_status\", type text}, {\"pack_quantity\", Int64.Type}, {\"has_missing_weight\", type logical}, {\"potential_revenue_inr\", type number}, {\"discount_value_inr\", type number}, {\"mrp_value_inr\", type number}, {\"total_weight_kg\", type number}, {\"weight_tier\", type text}, {\"weight_tier_sort\", Int64.Type}, {\"pricing_segment\", type text}, {\"abc_tier\", type text}, {\"abc_tier_sort\", Int64.Type}, {\"price_per_100g_inr\", type number}})",
+                                                                                              "in",
+                                                                                              "    ChangedType"
+                                                                                          ]
+                                                                       }
+                                                        }
+                                                    ]
+                                 },
+                                 {
+                                     "name":  "dim_category",
+                                     "columns":  [
+                                                     {
+                                                         "name":  "category",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "category",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "sku_count",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "sku_count",
+                                                         "summarizeBy":  "sum"
+                                                     },
+                                                     {
+                                                         "name":  "oos_skus",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "oos_skus",
+                                                         "summarizeBy":  "sum"
+                                                     },
+                                                     {
+                                                         "name":  "oos_rate_pct",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "oos_rate_pct",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "avg_discount_pct",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "avg_discount_pct",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "potential_revenue_inr",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "potential_revenue_inr",
+                                                         "summarizeBy":  "sum"
+                                                     },
+                                                     {
+                                                         "name":  "discount_value_inr",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "discount_value_inr",
+                                                         "summarizeBy":  "sum"
+                                                     },
+                                                     {
+                                                         "name":  "total_weight_kg",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "total_weight_kg",
+                                                         "summarizeBy":  "sum"
+                                                     },
+                                                     {
+                                                         "name":  "revenue_per_kg_inr",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "revenue_per_kg_inr",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "shelf_efficiency_rank",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "shelf_efficiency_rank",
+                                                         "summarizeBy":  "none"
+                                                     }
+                                                 ],
+                                     "partitions":  [
+                                                        {
+                                                            "name":  "dim_category",
+                                                            "mode":  "import",
+                                                            "source":  {
+                                                                           "type":  "m",
+                                                                           "expression":  [
+                                                                                              "let",
+                                                                                              "    Source = Csv.Document(File.Contents(\"C:\\Users\\LENOVO\\OneDrive\\文档\\Zepto_inventry_and _Bussiness_analysis\\powerbi\\data\\dim_category.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                                                                                              "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                                                                                              "    ChangedType = Table.TransformColumnTypes(PromotedHeaders, {{\"category\", type text}, {\"sku_count\", Int64.Type}, {\"oos_skus\", Int64.Type}, {\"oos_rate_pct\", type number}, {\"avg_discount_pct\", type number}, {\"potential_revenue_inr\", type number}, {\"discount_value_inr\", type number}, {\"total_weight_kg\", type number}, {\"revenue_per_kg_inr\", type number}, {\"shelf_efficiency_rank\", Int64.Type}})",
+                                                                                              "in",
+                                                                                              "    ChangedType"
+                                                                                          ]
+                                                                       }
+                                                        }
+                                                    ]
+                                 },
+                                 {
+                                     "name":  "dim_pricing_segment",
+                                     "columns":  [
+                                                     {
+                                                         "name":  "pricing_segment",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "pricing_segment",
+                                                         "sortByColumn":  "sort_order",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "sort_order",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "sort_order",
+                                                         "isHidden":  true,
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "short_label",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "short_label",
+                                                         "sortByColumn":  "sort_order",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "mrp_band",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "mrp_band",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "discount_band",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "discount_band",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "recommended_action",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "recommended_action",
+                                                         "summarizeBy":  "none"
+                                                     }
+                                                 ],
+                                     "partitions":  [
+                                                        {
+                                                            "name":  "dim_pricing_segment",
+                                                            "mode":  "import",
+                                                            "source":  {
+                                                                           "type":  "m",
+                                                                           "expression":  [
+                                                                                              "let",
+                                                                                              "    Source = Csv.Document(File.Contents(\"C:\\Users\\LENOVO\\OneDrive\\文档\\Zepto_inventry_and _Bussiness_analysis\\powerbi\\data\\dim_pricing_segment.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                                                                                              "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                                                                                              "    ChangedType = Table.TransformColumnTypes(PromotedHeaders, {{\"pricing_segment\", type text}, {\"sort_order\", Int64.Type}, {\"short_label\", type text}, {\"mrp_band\", type text}, {\"discount_band\", type text}, {\"recommended_action\", type text}})",
+                                                                                              "in",
+                                                                                              "    ChangedType"
+                                                                                          ]
+                                                                       }
+                                                        }
+                                                    ]
+                                 },
+                                 {
+                                     "name":  "fact_data_audit",
+                                     "columns":  [
+                                                     {
+                                                         "name":  "dataset_view",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "dataset_view",
+                                                         "sortByColumn":  "sort_order",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "sort_order",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "sort_order",
+                                                         "isHidden":  true,
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "sku_count",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "sku_count",
+                                                         "summarizeBy":  "sum"
+                                                     },
+                                                     {
+                                                         "name":  "oos_skus",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "oos_skus",
+                                                         "summarizeBy":  "sum"
+                                                     },
+                                                     {
+                                                         "name":  "oos_rate_pct",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "oos_rate_pct",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "avg_discount_pct",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "avg_discount_pct",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "potential_revenue_inr",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "potential_revenue_inr",
+                                                         "formatString":  "\"₹\"#,##0.00",
+                                                         "summarizeBy":  "sum"
+                                                     },
+                                                     {
+                                                         "name":  "total_discount_value_inr",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "total_discount_value_inr",
+                                                         "formatString":  "\"₹\"#,##0.00",
+                                                         "summarizeBy":  "sum"
+                                                     },
+                                                     {
+                                                         "name":  "total_weight_kg",
+                                                         "dataType":  "double",
+                                                         "sourceColumn":  "total_weight_kg",
+                                                         "summarizeBy":  "sum"
+                                                     }
+                                                 ],
+                                     "partitions":  [
+                                                        {
+                                                            "name":  "fact_data_audit",
+                                                            "mode":  "import",
+                                                            "source":  {
+                                                                           "type":  "m",
+                                                                           "expression":  [
+                                                                                              "let",
+                                                                                              "    Source = Csv.Document(File.Contents(\"C:\\Users\\LENOVO\\OneDrive\\文档\\Zepto_inventry_and _Bussiness_analysis\\powerbi\\data\\fact_data_audit.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                                                                                              "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                                                                                              "    ChangedType = Table.TransformColumnTypes(PromotedHeaders, {{\"dataset_view\", type text}, {\"sort_order\", Int64.Type}, {\"sku_count\", Int64.Type}, {\"oos_skus\", Int64.Type}, {\"oos_rate_pct\", type number}, {\"avg_discount_pct\", type number}, {\"potential_revenue_inr\", type number}, {\"total_discount_value_inr\", type number}, {\"total_weight_kg\", type number}})",
+                                                                                              "in",
+                                                                                              "    ChangedType"
+                                                                                          ]
+                                                                       }
+                                                        }
+                                                    ]
+                                 },
+                                 {
+                                     "name":  "_Measures",
+                                     "columns":  [
+                                                     {
+                                                         "name":  "_Placeholder",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "_Placeholder",
+                                                         "isHidden":  true,
+                                                         "summarizeBy":  "none"
+                                                     }
+                                                 ],
+                                     "measures":  [
+                                                      {
+                                                          "name":  "Total SKUs",
+                                                          "expression":  "COUNTROWS ( fact_inventory )",
+                                                          "formatString":  "#,##0",
+                                                          "displayFolder":  "01. Executive KPIs"
+                                                      },
+                                                      {
+                                                          "name":  "In-Stock SKUs",
+                                                          "expression":  "CALCULATE ( COUNTROWS ( fact_inventory ), fact_inventory[out_of_stock] = FALSE () )",
+                                                          "formatString":  "#,##0",
+                                                          "displayFolder":  "01. Executive KPIs"
+                                                      },
+                                                      {
+                                                          "name":  "Out-of-Stock SKUs",
+                                                          "expression":  "CALCULATE ( COUNTROWS ( fact_inventory ), fact_inventory[out_of_stock] = TRUE () )",
+                                                          "formatString":  "#,##0",
+                                                          "displayFolder":  "01. Executive KPIs"
+                                                      },
+                                                      {
+                                                          "name":  "Out-of-Stock Rate %",
+                                                          "expression":  "DIVIDE ( [Out-of-Stock SKUs], [Total SKUs], 0 )",
+                                                          "formatString":  "0.00%",
+                                                          "displayFolder":  "01. Executive KPIs"
+                                                      },
+                                                      {
+                                                          "name":  "Potential Inventory Value (INR)",
+                                                          "expression":  "SUM ( fact_inventory[potential_revenue_inr] )",
+                                                          "formatString":  "\"₹\"#,##0",
+                                                          "displayFolder":  "01. Executive KPIs"
+                                                      },
+                                                      {
+                                                          "name":  "Potential Inventory Value (Lakhs)",
+                                                          "expression":  "DIVIDE ( [Potential Inventory Value (INR)], 100000, 0 )",
+                                                          "formatString":  "\"₹\"0.00\"L\"",
+                                                          "displayFolder":  "01. Executive KPIs"
+                                                      },
+                                                      {
+                                                          "name":  "Gross MRP Value (INR)",
+                                                          "expression":  "SUM ( fact_inventory[mrp_value_inr] )",
+                                                          "formatString":  "\"₹\"#,##0",
+                                                          "displayFolder":  "01. Executive KPIs"
+                                                      },
+                                                      {
+                                                          "name":  "Total Discount Pool (INR)",
+                                                          "expression":  "SUM ( fact_inventory[discount_value_inr] )",
+                                                          "formatString":  "\"₹\"#,##0",
+                                                          "displayFolder":  "01. Executive KPIs"
+                                                      },
+                                                      {
+                                                          "name":  "Avg Discount %",
+                                                          "expression":  "DIVIDE ( AVERAGE ( fact_inventory[discount_pct] ), 100, 0 )",
+                                                          "formatString":  "0.00%",
+                                                          "displayFolder":  "01. Executive KPIs"
+                                                      },
+                                                      {
+                                                          "name":  "Total Inventory Weight (kg)",
+                                                          "expression":  "SUM ( fact_inventory[total_weight_kg] )",
+                                                          "formatString":  "#,##0.0\" kg\"",
+                                                          "displayFolder":  "01. Executive KPIs"
+                                                      },
+                                                      {
+                                                          "name":  "Revenue per kg (INR)",
+                                                          "expression":  "DIVIDE ( [Potential Inventory Value (INR)], [Total Inventory Weight (kg)], 0 )",
+                                                          "formatString":  "\"₹\"#,##0.00",
+                                                          "displayFolder":  "02. Shelf Efficiency"
+                                                      },
+                                                      {
+                                                          "name":  "Q1 Discount Spend (INR)",
+                                                          "expression":  "CALCULATE ( [Total Discount Pool (INR)], dim_pricing_segment[pricing_segment] = \"Q1: High MRP / High Discount\" )",
+                                                          "formatString":  "\"₹\"#,##0",
+                                                          "displayFolder":  "03. Pricing \u0026 Discount Leakage"
+                                                      },
+                                                      {
+                                                          "name":  "Q1 Discount Share %",
+                                                          "expression":  "DIVIDE ( [Q1 Discount Spend (INR)], CALCULATE ( [Total Discount Pool (INR)], ALL ( dim_pricing_segment ) ), 0 )",
+                                                          "formatString":  "0.0%",
+                                                          "displayFolder":  "03. Pricing \u0026 Discount Leakage"
+                                                      },
+                                                      {
+                                                          "name":  "Q1 SKU Count",
+                                                          "expression":  "CALCULATE ( [Total SKUs], dim_pricing_segment[pricing_segment] = \"Q1: High MRP / High Discount\" )",
+                                                          "formatString":  "#,##0",
+                                                          "displayFolder":  "03. Pricing \u0026 Discount Leakage"
+                                                      },
+                                                      {
+                                                          "name":  "Discount Spend Share %",
+                                                          "expression":  "DIVIDE ( [Total Discount Pool (INR)], CALCULATE ( [Total Discount Pool (INR)], ALL ( fact_inventory ) ), 0 )",
+                                                          "formatString":  "0.0%",
+                                                          "displayFolder":  "03. Pricing \u0026 Discount Leakage"
+                                                      },
+                                                      {
+                                                          "name":  "Avg MRP (INR)",
+                                                          "expression":  "AVERAGE ( fact_inventory[mrp_inr] )",
+                                                          "formatString":  "\"₹\"#,##0.00",
+                                                          "displayFolder":  "03. Pricing \u0026 Discount Leakage"
+                                                      },
+                                                      {
+                                                          "name":  "High-MRP OOS SKUs (\u003e₹300)",
+                                                          "expression":  "CALCULATE ( COUNTROWS ( fact_inventory ), fact_inventory[out_of_stock] = TRUE (), fact_inventory[mrp_inr] \u003e 300 )",
+                                                          "formatString":  "#,##0",
+                                                          "displayFolder":  "04. Stockout Risk"
+                                                      },
+                                                      {
+                                                          "name":  "Missing Weight Flagged SKUs",
+                                                          "expression":  "CALCULATE ( COUNTROWS ( fact_inventory ), fact_inventory[has_missing_weight] = TRUE () )",
+                                                          "formatString":  "#,##0",
+                                                          "displayFolder":  "06. Data Quality Audit"
+                                                      },
+                                                      {
+                                                          "name":  "Naive Pre-Dedup Value (INR)",
+                                                          "expression":  "CALCULATE ( SUM ( fact_data_audit[potential_revenue_inr] ), fact_data_audit[dataset_view] = \"Naive (Pre-Deduplication)\" )",
+                                                          "formatString":  "\"₹\"#,##0",
+                                                          "displayFolder":  "06. Data Quality Audit"
+                                                      },
+                                                      {
+                                                          "name":  "Dedup Inflation Prevented %",
+                                                          "expression":  "DIVIDE ( [Naive Pre-Dedup Value (INR)] - [Potential Inventory Value (INR)], [Potential Inventory Value (INR)], 0 )",
+                                                          "formatString":  "+0.0%;-0.0%;0.0%",
+                                                          "displayFolder":  "06. Data Quality Audit"
+                                                      }
+                                                  ],
+                                     "partitions":  [
+                                                        {
+                                                            "name":  "_Measures",
+                                                            "mode":  "import",
+                                                            "source":  {
+                                                                           "type":  "m",
+                                                                           "expression":  [
+                                                                                              "let",
+                                                                                              "    Source = #table({\"_Placeholder\"}, {{1}})",
+                                                                                              "in",
+                                                                                              "    Source"
+                                                                                          ]
+                                                                       }
+                                                        }
+                                                    ]
+                                 }
+                             ],
+                  "relationships":  [
+                                        {
+                                            "name":  "rel_fact_to_dim_category",
+                                            "fromTable":  "fact_inventory",
+                                            "fromColumn":  "category",
+                                            "toTable":  "dim_category",
+                                            "toColumn":  "category"
+                                        },
+                                        {
+                                            "name":  "rel_fact_to_dim_pricing_segment",
+                                            "fromTable":  "fact_inventory",
+                                            "fromColumn":  "pricing_segment",
+                                            "toTable":  "dim_pricing_segment",
+                                            "toColumn":  "pricing_segment"
+                                        }
+                                    ]
+              }
+}

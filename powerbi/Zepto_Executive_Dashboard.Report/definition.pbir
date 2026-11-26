@@ -1,0 +1,9 @@
+{
+    "version":  "1.0",
+    "datasetReference":  {
+                             "byPath":  {
+                                            "path":  "../Zepto_Executive_Dashboard.SemanticModel"
+                                        },
+                             "byConnection":  null
+                         }
+}
