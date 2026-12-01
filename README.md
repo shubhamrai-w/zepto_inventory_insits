@@ -1,6 +1,8 @@
 # Zepto Quick-Commerce Inventory & Pricing Analysis
 
-A business-first SQL & analytics case study evaluating inventory availability, dark-store shelf efficiency, and discount effectiveness across a Zepto product catalog snapshot — structured for **Business Analyst, Category Management, Ops/Supply Chain, and Consulting** portfolios.
+A business-first SQL & Power BI case study evaluating inventory availability, dark-store shelf efficiency, and discount effectiveness across a Zepto product catalog snapshot — structured for **Business Analyst, Category Management, Ops/Supply Chain, and Consulting** portfolios.
+
+![Zepto Executive Dashboard in Power BI Desktop](powerbi/screenshots/executive_overview.png)
 
 ---
 

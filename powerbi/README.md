@@ -1,6 +1,10 @@
 # Power BI Executive Dashboard Package
 
-Everything needed to assemble a polished, executive-grade 3-page **Power BI Desktop** dashboard for the **Zepto Quick-Commerce Inventory & Pricing Strategy** case study — using a clean star schema that reconciles 100% with the PostgreSQL pipeline (`sql/02_data_cleaning_and_audit.sql` and `sql/03_business_analysis.sql`).
+![Zepto Executive Dashboard in Power BI Desktop](screenshots/executive_overview.png)
+
+![Pricing & Discount Leakage Page in Power BI Desktop](screenshots/pricing_discount_leakage.png)
+
+Everything needed to open and customize the **native 3-page Power BI Desktop** dashboard ([Zepto_Executive_Dashboard.pbip](Zepto_Executive_Dashboard.pbip)) for the **Zepto Quick-Commerce Inventory & Pricing Strategy** case study — using a clean star schema that reconciles 100% with the PostgreSQL pipeline (`sql/02_data_cleaning_and_audit.sql` and `sql/03_business_analysis.sql`).
 
 > **Note on `.pbix` binary:** Power BI Desktop is not installed in the automated build environment, so the `.pbix` file itself cannot be compiled headless here. All data tables, Power Query M ETL, DAX measures, custom theme JSON, and layout specifications are pre-built so you can assemble and save `zepto_executive_dashboard.pbix` in ~10 minutes.
 
