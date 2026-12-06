@@ -31,14 +31,15 @@ A business-first SQL & Power BI case study evaluating inventory availability, da
 ├── reports/
 │   └── executive_summary.md            # 1-page leadership memo with Impact × Effort plan
 ├── powerbi/
-│   ├── Zepto_Executive_Dashboard.pbip  # Native Power BI Desktop project (open in Power BI Desktop)
-│   ├── Zepto_Executive_Dashboard.Report/        # 3-page report layout + registered Zepto theme
-│   ├── Zepto_Executive_Dashboard.SemanticModel/ # Star-schema model.bim + 20 DAX measures
+│   ├── Zepto_Executive_Dashboard.pbip  # Native 5-page Power BI Desktop project
+│   ├── Zepto_Executive_Dashboard.Report/        # 5-page report layout + registered Zepto theme
+│   ├── Zepto_Executive_Dashboard.SemanticModel/ # Star-schema model.bim (7 tables, 26 DAX measures)
+│   ├── screenshots/                    # Verified Power BI Desktop report screenshots
 │   ├── data/                           # Pre-cleaned star schema CSVs (1,800 unique SKUs)
-│   ├── measures.dax                    # Complete DAX measures library (6 Display Folders)
+│   ├── measures.dax                    # Complete DAX measures library
 │   ├── transform_zepto.pq              # Power Query (M) ETL script matching SQL logic
 │   ├── zepto_theme.json                # Custom Zepto executive theme (plum/teal/rose)
-│   └── README.md                       # 3-page Power BI Desktop build & layout guide
+│   └── README.md                       # 5-page Power BI Desktop guide & data limitations
 ├── dashboard/
 │   └── zepto_dashboard.html            # Self-contained interactive HTML dashboard (offline-ready)
 ├── Zepto_SQL_data_analysis.sql         # Legacy starter script (retained for reference)

@@ -4,9 +4,9 @@
 
 ![Pricing & Discount Leakage Page in Power BI Desktop](screenshots/pricing_discount_leakage.png)
 
-Everything needed to open and customize the **native 3-page Power BI Desktop** dashboard ([Zepto_Executive_Dashboard.pbip](Zepto_Executive_Dashboard.pbip)) for the **Zepto Quick-Commerce Inventory & Pricing Strategy** case study — using a clean star schema that reconciles 100% with the PostgreSQL pipeline (`sql/02_data_cleaning_and_audit.sql` and `sql/03_business_analysis.sql`).
+Everything needed to open and customize the **native 5-page Power BI Desktop** dashboard ([Zepto_Executive_Dashboard.pbip](Zepto_Executive_Dashboard.pbip)) for the **Zepto Commercial Intelligence Studio** case study — using a clean star schema that reconciles 100% with the PostgreSQL pipeline (`sql/02_data_cleaning_and_audit.sql` and `sql/03_business_analysis.sql`).
 
-> **Note on `.pbix` binary:** Power BI Desktop is not installed in the automated build environment, so the `.pbix` file itself cannot be compiled headless here. All data tables, Power Query M ETL, DAX measures, custom theme JSON, and layout specifications are pre-built so you can assemble and save `zepto_executive_dashboard.pbix` in ~10 minutes.
+> **Snapshot Data Boundaries (No Fabricated KPIs):** The source dataset (`data/zepto_v2.csv`) is a static catalog snapshot without order-level IDs, timestamps, or COGS/margin data. Therefore, **Total Orders**, **AOV**, **time-series revenue trends**, and **net profitability** are intentionally omitted rather than fabricated. Revenue metrics strictly measure **potential inventory value** (`availableQuantity × sellingPrice`).
 
 ---
 
@@ -14,13 +14,26 @@ Everything needed to open and customize the **native 3-page Power BI Desktop** d
 
 | File | Purpose |
 | :--- | :--- |
-| [data/fact_inventory.csv](data/fact_inventory.csv) | 1,800 deduplicated SKUs with INR pricing, weight tiers, pricing segments, and ABC/Pareto tiers |
-| [data/dim_category.csv](data/dim_category.csv) | Category dimension table with shelf efficiency (`₹/kg`) rank |
+| [Zepto_Executive_Dashboard.pbip](Zepto_Executive_Dashboard.pbip) | Native **5-page Power BI Desktop Project** (open directly in Power BI Desktop & click Refresh) |
+| [data/fact_inventory.csv](data/fact_inventory.csv) | 1,800 deduplicated SKUs with INR pricing, weight tiers, pricing quadrants, discount ranges & ABC tiers |
+| [data/dim_category.csv](data/dim_category.csv) | Category dimension table (9 canonical categories) with shelf efficiency (`₹/kg`) rank |
 | [data/dim_pricing_segment.csv](data/dim_pricing_segment.csv) | 2×2 MRP vs. Discount quadrant dimension with sort order & recommended actions |
+| [data/dim_discount_range.csv](data/dim_discount_range.csv) | Ordered discount bands (`0%`, `1-5%`, `6-10%`, `11-15%`, `16-20%`, `>20%`) |
+| [data/dim_recommendations.csv](data/dim_recommendations.csv) | 5 prioritized, data-backed business recommendations (`P0–P3`) |
 | [data/fact_data_audit.csv](data/fact_data_audit.csv) | Pre- vs. post-deduplication reconciliation (`3,731 → 1,800` SKUs, `₹22.43L → ₹10.58L`) |
 | [transform_zepto.pq](transform_zepto.pq) | Power Query (M) ETL script reproducing the exact SQL cleaning & deduplication |
-| [measures.dax](measures.dax) | Copy-paste-ready DAX measures organized into 6 Display Folders |
+| [measures.dax](measures.dax) | Complete DAX measures library (**26 measures** in `model.bim`) |
 | [zepto_theme.json](zepto_theme.json) | Custom Zepto executive theme (plum `#5B21B6`, teal `#0D9488`, rose `#E11D48`, amber `#D97706`) |
+
+---
+
+## 5-Page Native Power BI Report Structure
+
+1. **Executive Overview** — Potential Inventory Value (`₹10.58L`), Unique Products (`1,800`), Avg Selling Price, Avg Discount % (`7.72%`), Stock Availability % (`87.94%`), OOS Rate % (`12.06%`), Category Revenue, Shelf Efficiency (`₹/kg`), ABC Donut, and OOS Hotspots (with explicit snapshot limitation note).
+2. **Product & Category** — Category count (`9`), Tier A SKUs (`531` = `70%` value), Product Count & ASP by category, Category Scorecard table (Revenue, Contribution %, ASP), and SKU Revenue Leaderboard.
+3. **Pricing & Discounts** — Total Discount Pool (`₹1,15,512`), Q1 Margin-Risk Spend (`₹66,214` / `57.3%`), Avg MRP, 2×2 Quadrant bar chart, Potential Revenue by Discount Range, Quadrant Action Matrix, and Highest-Discounted SKUs table.
+4. **Inventory & Stock** — In-Stock (`1,583`) vs. Out-of-Stock (`217`), Stock Availability % (`87.94%`), High-MRP OOS (`>₹300`), Shelf Weight (`kg`), Category Availability %, Weight Tier distribution, Data Audit (`₹22.43L` naive vs. `₹10.58L` deduplicated), and Restocking Detail table.
+5. **Insights & Actions** — Headline reconciliation KPIs, High-Revenue vs. Stockout Risk summary visuals, and the **5 Actionable Business Recommendations** table (`dim_recommendations`).
 
 ---
 

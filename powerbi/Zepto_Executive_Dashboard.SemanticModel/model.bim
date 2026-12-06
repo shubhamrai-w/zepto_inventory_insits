@@ -155,6 +155,20 @@
                                                          "sourceColumn":  "price_per_100g_inr",
                                                          "formatString":  "\"₹\"#,##0.00",
                                                          "summarizeBy":  "average"
+                                                     },
+                                                     {
+                                                         "name":  "discount_range",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "discount_range",
+                                                         "sortByColumn":  "discount_range_sort",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "discount_range_sort",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "discount_range_sort",
+                                                         "isHidden":  true,
+                                                         "summarizeBy":  "none"
                                                      }
                                                  ],
                                      "partitions":  [
@@ -167,7 +181,7 @@
                                                                                               "let",
                                                                                               "    Source = Csv.Document(File.Contents(\"C:\\Users\\LENOVO\\OneDrive\\文档\\Zepto_inventry_and _Bussiness_analysis\\powerbi\\data\\fact_inventory.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                                                                                               "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
-                                                                                              "    ChangedType = Table.TransformColumnTypes(PromotedHeaders, {{\"sku_id\", Int64.Type}, {\"category\", type text}, {\"name\", type text}, {\"mrp_inr\", type number}, {\"discount_pct\", type number}, {\"selling_price_inr\", type number}, {\"available_qty\", Int64.Type}, {\"weight_gms\", type number}, {\"out_of_stock\", type logical}, {\"stock_status\", type text}, {\"pack_quantity\", Int64.Type}, {\"has_missing_weight\", type logical}, {\"potential_revenue_inr\", type number}, {\"discount_value_inr\", type number}, {\"mrp_value_inr\", type number}, {\"total_weight_kg\", type number}, {\"weight_tier\", type text}, {\"weight_tier_sort\", Int64.Type}, {\"pricing_segment\", type text}, {\"abc_tier\", type text}, {\"abc_tier_sort\", Int64.Type}, {\"price_per_100g_inr\", type number}})",
+                                                                                              "    ChangedType = Table.TransformColumnTypes(PromotedHeaders, {{\"sku_id\", Int64.Type}, {\"category\", type text}, {\"name\", type text}, {\"mrp_inr\", type number}, {\"discount_pct\", type number}, {\"selling_price_inr\", type number}, {\"available_qty\", Int64.Type}, {\"weight_gms\", type number}, {\"out_of_stock\", type logical}, {\"stock_status\", type text}, {\"pack_quantity\", Int64.Type}, {\"has_missing_weight\", type logical}, {\"potential_revenue_inr\", type number}, {\"discount_value_inr\", type number}, {\"mrp_value_inr\", type number}, {\"total_weight_kg\", type number}, {\"weight_tier\", type text}, {\"weight_tier_sort\", Int64.Type}, {\"pricing_segment\", type text}, {\"abc_tier\", type text}, {\"abc_tier_sort\", Int64.Type}, {\"price_per_100g_inr\", type number}, {\"discount_range\", type text}, {\"discount_range_sort\", Int64.Type}})",
                                                                                               "in",
                                                                                               "    ChangedType"
                                                                                           ]
@@ -319,6 +333,102 @@
                                                     ]
                                  },
                                  {
+                                     "name":  "dim_discount_range",
+                                     "columns":  [
+                                                     {
+                                                         "name":  "discount_range",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "discount_range",
+                                                         "sortByColumn":  "sort_order",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "sort_order",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "sort_order",
+                                                         "isHidden":  true,
+                                                         "summarizeBy":  "none"
+                                                     }
+                                                 ],
+                                     "partitions":  [
+                                                        {
+                                                            "name":  "dim_discount_range",
+                                                            "mode":  "import",
+                                                            "source":  {
+                                                                           "type":  "m",
+                                                                           "expression":  [
+                                                                                              "let",
+                                                                                              "    Source = Csv.Document(File.Contents(\"C:\\Users\\LENOVO\\OneDrive\\文档\\Zepto_inventry_and _Bussiness_analysis\\powerbi\\data\\dim_discount_range.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                                                                                              "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                                                                                              "    ChangedType = Table.TransformColumnTypes(PromotedHeaders, {{\"discount_range\", type text}, {\"sort_order\", Int64.Type}})",
+                                                                                              "in",
+                                                                                              "    ChangedType"
+                                                                                          ]
+                                                                       }
+                                                        }
+                                                    ]
+                                 },
+                                 {
+                                     "name":  "dim_recommendations",
+                                     "columns":  [
+                                                     {
+                                                         "name":  "priority",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "priority",
+                                                         "sortByColumn":  "sort_order",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "sort_order",
+                                                         "dataType":  "int64",
+                                                         "sourceColumn":  "sort_order",
+                                                         "isHidden":  true,
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "focus_area",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "focus_area",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "data_evidence",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "data_evidence",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "recommended_action",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "recommended_action",
+                                                         "summarizeBy":  "none"
+                                                     },
+                                                     {
+                                                         "name":  "expected_impact",
+                                                         "dataType":  "string",
+                                                         "sourceColumn":  "expected_impact",
+                                                         "summarizeBy":  "none"
+                                                     }
+                                                 ],
+                                     "partitions":  [
+                                                        {
+                                                            "name":  "dim_recommendations",
+                                                            "mode":  "import",
+                                                            "source":  {
+                                                                           "type":  "m",
+                                                                           "expression":  [
+                                                                                              "let",
+                                                                                              "    Source = Csv.Document(File.Contents(\"C:\\Users\\LENOVO\\OneDrive\\文档\\Zepto_inventry_and _Bussiness_analysis\\powerbi\\data\\dim_recommendations.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                                                                                              "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                                                                                              "    ChangedType = Table.TransformColumnTypes(PromotedHeaders, {{\"priority\", type text}, {\"sort_order\", Int64.Type}, {\"focus_area\", type text}, {\"data_evidence\", type text}, {\"recommended_action\", type text}, {\"expected_impact\", type text}})",
+                                                                                              "in",
+                                                                                              "    ChangedType"
+                                                                                          ]
+                                                                       }
+                                                        }
+                                                    ]
+                                 },
+                                 {
                                      "name":  "fact_data_audit",
                                      "columns":  [
                                                      {
@@ -411,38 +521,50 @@
                                                  ],
                                      "measures":  [
                                                       {
-                                                          "name":  "Total SKUs",
+                                                          "name":  "Product Count",
                                                           "expression":  "COUNTROWS ( fact_inventory )",
                                                           "formatString":  "#,##0",
                                                           "displayFolder":  "01. Executive KPIs"
                                                       },
                                                       {
-                                                          "name":  "In-Stock SKUs",
+                                                          "name":  "Total Categories",
+                                                          "expression":  "DISTINCTCOUNT ( fact_inventory[category] )",
+                                                          "formatString":  "#,##0",
+                                                          "displayFolder":  "01. Executive KPIs"
+                                                      },
+                                                      {
+                                                          "name":  "In-Stock Count",
                                                           "expression":  "CALCULATE ( COUNTROWS ( fact_inventory ), fact_inventory[out_of_stock] = FALSE () )",
                                                           "formatString":  "#,##0",
                                                           "displayFolder":  "01. Executive KPIs"
                                                       },
                                                       {
-                                                          "name":  "Out-of-Stock SKUs",
+                                                          "name":  "Out-of-Stock Count",
                                                           "expression":  "CALCULATE ( COUNTROWS ( fact_inventory ), fact_inventory[out_of_stock] = TRUE () )",
                                                           "formatString":  "#,##0",
                                                           "displayFolder":  "01. Executive KPIs"
                                                       },
                                                       {
-                                                          "name":  "Out-of-Stock Rate %",
-                                                          "expression":  "DIVIDE ( [Out-of-Stock SKUs], [Total SKUs], 0 )",
+                                                          "name":  "Stock Availability %",
+                                                          "expression":  "DIVIDE ( [In-Stock Count], [Product Count], 0 )",
                                                           "formatString":  "0.00%",
                                                           "displayFolder":  "01. Executive KPIs"
                                                       },
                                                       {
-                                                          "name":  "Potential Inventory Value (INR)",
+                                                          "name":  "Out-of-Stock Rate %",
+                                                          "expression":  "DIVIDE ( [Out-of-Stock Count], [Product Count], 0 )",
+                                                          "formatString":  "0.00%",
+                                                          "displayFolder":  "01. Executive KPIs"
+                                                      },
+                                                      {
+                                                          "name":  "Total Potential Revenue (INR)",
                                                           "expression":  "SUM ( fact_inventory[potential_revenue_inr] )",
                                                           "formatString":  "\"₹\"#,##0",
                                                           "displayFolder":  "01. Executive KPIs"
                                                       },
                                                       {
-                                                          "name":  "Potential Inventory Value (Lakhs)",
-                                                          "expression":  "DIVIDE ( [Potential Inventory Value (INR)], 100000, 0 )",
+                                                          "name":  "Potential Revenue (Lakhs)",
+                                                          "expression":  "DIVIDE ( [Total Potential Revenue (INR)], 100000, 0 )",
                                                           "formatString":  "\"₹\"0.00\"L\"",
                                                           "displayFolder":  "01. Executive KPIs"
                                                       },
@@ -453,82 +575,106 @@
                                                           "displayFolder":  "01. Executive KPIs"
                                                       },
                                                       {
-                                                          "name":  "Total Discount Pool (INR)",
-                                                          "expression":  "SUM ( fact_inventory[discount_value_inr] )",
-                                                          "formatString":  "\"₹\"#,##0",
+                                                          "name":  "Average Selling Price (INR)",
+                                                          "expression":  "AVERAGE ( fact_inventory[selling_price_inr] )",
+                                                          "formatString":  "\"₹\"#,##0.00",
                                                           "displayFolder":  "01. Executive KPIs"
                                                       },
                                                       {
-                                                          "name":  "Avg Discount %",
+                                                          "name":  "Average MRP (INR)",
+                                                          "expression":  "AVERAGE ( fact_inventory[mrp_inr] )",
+                                                          "formatString":  "\"₹\"#,##0.00",
+                                                          "displayFolder":  "01. Executive KPIs"
+                                                      },
+                                                      {
+                                                          "name":  "Average Discount %",
                                                           "expression":  "DIVIDE ( AVERAGE ( fact_inventory[discount_pct] ), 100, 0 )",
                                                           "formatString":  "0.00%",
                                                           "displayFolder":  "01. Executive KPIs"
                                                       },
                                                       {
-                                                          "name":  "Total Inventory Weight (kg)",
-                                                          "expression":  "SUM ( fact_inventory[total_weight_kg] )",
-                                                          "formatString":  "#,##0.0\" kg\"",
-                                                          "displayFolder":  "01. Executive KPIs"
-                                                      },
-                                                      {
-                                                          "name":  "Revenue per kg (INR)",
-                                                          "expression":  "DIVIDE ( [Potential Inventory Value (INR)], [Total Inventory Weight (kg)], 0 )",
-                                                          "formatString":  "\"₹\"#,##0.00",
-                                                          "displayFolder":  "02. Shelf Efficiency"
-                                                      },
-                                                      {
-                                                          "name":  "Q1 Discount Spend (INR)",
-                                                          "expression":  "CALCULATE ( [Total Discount Pool (INR)], dim_pricing_segment[pricing_segment] = \"Q1: High MRP / High Discount\" )",
+                                                          "name":  "Total Discount Pool (INR)",
+                                                          "expression":  "SUM ( fact_inventory[discount_value_inr] )",
                                                           "formatString":  "\"₹\"#,##0",
-                                                          "displayFolder":  "03. Pricing \u0026 Discount Leakage"
-                                                      },
-                                                      {
-                                                          "name":  "Q1 Discount Share %",
-                                                          "expression":  "DIVIDE ( [Q1 Discount Spend (INR)], CALCULATE ( [Total Discount Pool (INR)], ALL ( dim_pricing_segment ) ), 0 )",
-                                                          "formatString":  "0.0%",
-                                                          "displayFolder":  "03. Pricing \u0026 Discount Leakage"
-                                                      },
-                                                      {
-                                                          "name":  "Q1 SKU Count",
-                                                          "expression":  "CALCULATE ( [Total SKUs], dim_pricing_segment[pricing_segment] = \"Q1: High MRP / High Discount\" )",
-                                                          "formatString":  "#,##0",
-                                                          "displayFolder":  "03. Pricing \u0026 Discount Leakage"
+                                                          "displayFolder":  "03. Pricing \u0026 Discount Intelligence"
                                                       },
                                                       {
                                                           "name":  "Discount Spend Share %",
                                                           "expression":  "DIVIDE ( [Total Discount Pool (INR)], CALCULATE ( [Total Discount Pool (INR)], ALL ( fact_inventory ) ), 0 )",
                                                           "formatString":  "0.0%",
-                                                          "displayFolder":  "03. Pricing \u0026 Discount Leakage"
+                                                          "displayFolder":  "03. Pricing \u0026 Discount Intelligence"
                                                       },
                                                       {
-                                                          "name":  "Avg MRP (INR)",
-                                                          "expression":  "AVERAGE ( fact_inventory[mrp_inr] )",
+                                                          "name":  "Q1 Discount Spend (INR)",
+                                                          "expression":  "CALCULATE ( [Total Discount Pool (INR)], dim_pricing_segment[pricing_segment] = \"Q1: High MRP / High Discount\" )",
+                                                          "formatString":  "\"₹\"#,##0",
+                                                          "displayFolder":  "03. Pricing \u0026 Discount Intelligence"
+                                                      },
+                                                      {
+                                                          "name":  "Q1 Discount Share %",
+                                                          "expression":  "DIVIDE ( [Q1 Discount Spend (INR)], CALCULATE ( [Total Discount Pool (INR)], ALL ( dim_pricing_segment ) ), 0 )",
+                                                          "formatString":  "0.0%",
+                                                          "displayFolder":  "03. Pricing \u0026 Discount Intelligence"
+                                                      },
+                                                      {
+                                                          "name":  "Q1 SKU Count",
+                                                          "expression":  "CALCULATE ( [Product Count], dim_pricing_segment[pricing_segment] = \"Q1: High MRP / High Discount\" )",
+                                                          "formatString":  "#,##0",
+                                                          "displayFolder":  "03. Pricing \u0026 Discount Intelligence"
+                                                      },
+                                                      {
+                                                          "name":  "Category Revenue Contribution %",
+                                                          "expression":  "DIVIDE ( [Total Potential Revenue (INR)], CALCULATE ( [Total Potential Revenue (INR)], ALL ( dim_category ) ), 0 )",
+                                                          "formatString":  "0.0%",
+                                                          "displayFolder":  "02. Product \u0026 Category"
+                                                      },
+                                                      {
+                                                          "name":  "Tier A SKU Count",
+                                                          "expression":  "CALCULATE ( [Product Count], fact_inventory[abc_tier] = \"A (Top 70% Value)\" )",
+                                                          "formatString":  "#,##0",
+                                                          "displayFolder":  "02. Product \u0026 Category"
+                                                      },
+                                                      {
+                                                          "name":  "Tier A Value Share %",
+                                                          "expression":  "DIVIDE ( CALCULATE ( [Total Potential Revenue (INR)], fact_inventory[abc_tier] = \"A (Top 70% Value)\" ), CALCULATE ( [Total Potential Revenue (INR)], ALL ( fact_inventory ) ), 0 )",
+                                                          "formatString":  "0.0%",
+                                                          "displayFolder":  "02. Product \u0026 Category"
+                                                      },
+                                                      {
+                                                          "name":  "Total Inventory Weight (kg)",
+                                                          "expression":  "SUM ( fact_inventory[total_weight_kg] )",
+                                                          "formatString":  "#,##0.0\" kg\"",
+                                                          "displayFolder":  "04. Inventory \u0026 Shelf Efficiency"
+                                                      },
+                                                      {
+                                                          "name":  "Revenue per kg (INR)",
+                                                          "expression":  "DIVIDE ( [Total Potential Revenue (INR)], [Total Inventory Weight (kg)], 0 )",
                                                           "formatString":  "\"₹\"#,##0.00",
-                                                          "displayFolder":  "03. Pricing \u0026 Discount Leakage"
+                                                          "displayFolder":  "04. Inventory \u0026 Shelf Efficiency"
                                                       },
                                                       {
                                                           "name":  "High-MRP OOS SKUs (\u003e₹300)",
                                                           "expression":  "CALCULATE ( COUNTROWS ( fact_inventory ), fact_inventory[out_of_stock] = TRUE (), fact_inventory[mrp_inr] \u003e 300 )",
                                                           "formatString":  "#,##0",
-                                                          "displayFolder":  "04. Stockout Risk"
+                                                          "displayFolder":  "04. Inventory \u0026 Shelf Efficiency"
                                                       },
                                                       {
                                                           "name":  "Missing Weight Flagged SKUs",
                                                           "expression":  "CALCULATE ( COUNTROWS ( fact_inventory ), fact_inventory[has_missing_weight] = TRUE () )",
                                                           "formatString":  "#,##0",
-                                                          "displayFolder":  "06. Data Quality Audit"
+                                                          "displayFolder":  "05. Data Quality Audit"
                                                       },
                                                       {
                                                           "name":  "Naive Pre-Dedup Value (INR)",
                                                           "expression":  "CALCULATE ( SUM ( fact_data_audit[potential_revenue_inr] ), fact_data_audit[dataset_view] = \"Naive (Pre-Deduplication)\" )",
                                                           "formatString":  "\"₹\"#,##0",
-                                                          "displayFolder":  "06. Data Quality Audit"
+                                                          "displayFolder":  "05. Data Quality Audit"
                                                       },
                                                       {
                                                           "name":  "Dedup Inflation Prevented %",
-                                                          "expression":  "DIVIDE ( [Naive Pre-Dedup Value (INR)] - [Potential Inventory Value (INR)], [Potential Inventory Value (INR)], 0 )",
+                                                          "expression":  "DIVIDE ( [Naive Pre-Dedup Value (INR)] - [Total Potential Revenue (INR)], [Total Potential Revenue (INR)], 0 )",
                                                           "formatString":  "+0.0%;-0.0%;0.0%",
-                                                          "displayFolder":  "06. Data Quality Audit"
+                                                          "displayFolder":  "05. Data Quality Audit"
                                                       }
                                                   ],
                                      "partitions":  [
@@ -562,6 +708,13 @@
                                             "fromColumn":  "pricing_segment",
                                             "toTable":  "dim_pricing_segment",
                                             "toColumn":  "pricing_segment"
+                                        },
+                                        {
+                                            "name":  "rel_fact_to_dim_discount_range",
+                                            "fromTable":  "fact_inventory",
+                                            "fromColumn":  "discount_range",
+                                            "toTable":  "dim_discount_range",
+                                            "toColumn":  "discount_range"
                                         }
                                     ]
               }
