@@ -1,140 +1,111 @@
 -- =============================================================================
--- Zepto Quick-Commerce Inventory & Pricing Analysis — DAX Measures Library
--- Target Model: Power BI Desktop Star Schema (`powerbi/data/*.csv`)
+-- Zepto Commercial Intelligence Studio — Complete DAX Measures Library
+-- Target Model: powerbi/Zepto_Executive_Dashboard.SemanticModel/model.bim
 -- Fact Table:   fact_inventory (1,800 deduplicated SKUs)
--- Dimensions:   dim_category, dim_pricing_segment, fact_data_audit
--- Tip: Create a dedicated empty table named `_Measures` and place all measures
---      inside it using the suggested Display Folders below.
+-- Dimensions:   dim_category, dim_pricing_segment, dim_discount_range,
+--               dim_recommendations, fact_data_audit
+-- Note:         Static catalog snapshot — no Order-ID, timestamps, or COGS.
+--               Total Orders, AOV, Time Trends & Net Profit are intentionally
+--               NOT fabricated.
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
 -- Folder: 01. Executive KPIs
 -- -----------------------------------------------------------------------------
 
-Total SKUs =
+Product Count =
 COUNTROWS ( fact_inventory )
 
-In-Stock SKUs =
+Total Categories =
+DISTINCTCOUNT ( fact_inventory[category] )
+
+In-Stock Count =
 CALCULATE (
     COUNTROWS ( fact_inventory ),
     fact_inventory[out_of_stock] = FALSE ()
 )
 
-Out-of-Stock SKUs =
+Out-of-Stock Count =
 CALCULATE (
     COUNTROWS ( fact_inventory ),
     fact_inventory[out_of_stock] = TRUE ()
 )
 
-Out-of-Stock Rate % =
-DIVIDE ( [Out-of-Stock SKUs], [Total SKUs], 0 )
+Stock Availability % =
+DIVIDE ( [In-Stock Count], [Product Count], 0 )
 -- Format String: 0.00%
 
-Potential Inventory Value (INR) =
-SUM ( fact_inventory[potential_revenue_inr] )
--- Format String: "₹"#,##0.00
+Out-of-Stock Rate % =
+DIVIDE ( [Out-of-Stock Count], [Product Count], 0 )
+-- Format String: 0.00%
 
-Potential Inventory Value (Lakhs) =
-DIVIDE ( [Potential Inventory Value (INR)], 100000, 0 )
+Total Potential Revenue (INR) =
+SUM ( fact_inventory[potential_revenue_inr] )
+-- Format String: "₹"#,##0
+
+Potential Revenue (Lakhs) =
+DIVIDE ( [Total Potential Revenue (INR)], 100000, 0 )
 -- Format String: "₹"0.00"L"
 
 Gross MRP Value (INR) =
 SUM ( fact_inventory[mrp_value_inr] )
+-- Format String: "₹"#,##0
+
+Average Selling Price (INR) =
+AVERAGE ( fact_inventory[selling_price_inr] )
 -- Format String: "₹"#,##0.00
+
+Average MRP (INR) =
+AVERAGE ( fact_inventory[mrp_inr] )
+-- Format String: "₹"#,##0.00
+
+Average Discount % =
+DIVIDE ( AVERAGE ( fact_inventory[discount_pct] ), 100, 0 )
+-- Format String: 0.00%
+
+
+-- -----------------------------------------------------------------------------
+-- Folder: 02. Product & Category
+-- -----------------------------------------------------------------------------
+
+Category Revenue Contribution % =
+DIVIDE (
+    [Total Potential Revenue (INR)],
+    CALCULATE ( [Total Potential Revenue (INR)], ALL ( dim_category ) ),
+    0
+)
+-- Format String: 0.0%
+
+Tier A SKU Count =
+CALCULATE (
+    [Product Count],
+    fact_inventory[abc_tier] = "A (Top 70% Value)"
+)
+
+Tier A Value Share % =
+DIVIDE (
+    CALCULATE (
+        [Total Potential Revenue (INR)],
+        fact_inventory[abc_tier] = "A (Top 70% Value)"
+    ),
+    CALCULATE ( [Total Potential Revenue (INR)], ALL ( fact_inventory ) ),
+    0
+)
+-- Format String: 0.0%
+
+
+-- -----------------------------------------------------------------------------
+-- Folder: 03. Pricing & Discount Intelligence
+-- -----------------------------------------------------------------------------
 
 Total Discount Pool (INR) =
 SUM ( fact_inventory[discount_value_inr] )
--- Format String: "₹"#,##0.00
-
-Avg Discount % =
-AVERAGE ( fact_inventory[discount_pct] ) / 100
--- Format String: 0.00%
-
-Weighted Effective Discount % =
-DIVIDE ( [Total Discount Pool (INR)], [Gross MRP Value (INR)], 0 )
--- Format String: 0.00%
-
-Total Inventory Weight (kg) =
-SUM ( fact_inventory[total_weight_kg] )
--- Format String: #,##0.00" kg"
-
-
--- -----------------------------------------------------------------------------
--- Folder: 02. Shelf Efficiency (Dark-Store Metrics)
--- -----------------------------------------------------------------------------
-
-Revenue per kg (INR) =
-DIVIDE (
-    [Potential Inventory Value (INR)],
-    [Total Inventory Weight (kg)],
-    0
-)
--- Format String: "₹"#,##0.00
-
-Category Revenue Share % =
-DIVIDE (
-    [Potential Inventory Value (INR)],
-    CALCULATE (
-        [Potential Inventory Value (INR)],
-        ALL ( dim_category )
-    ),
-    0
-)
--- Format String: 0.0%
-
-Weight Share % =
-DIVIDE (
-    [Total Inventory Weight (kg)],
-    CALCULATE (
-        [Total Inventory Weight (kg)],
-        ALL ( dim_category )
-    ),
-    0
-)
--- Format String: 0.0%
-
-Shelf Efficiency Rank =
-IF (
-    ISINSCOPE ( dim_category[category] ),
-    RANKX (
-        ALL ( dim_category[category] ),
-        [Revenue per kg (INR)],
-        ,
-        DESC,
-        DENSE
-    )
-)
--- Format String: 0
-
-Bulk SKU Count (>=5 kg) =
-CALCULATE (
-    COUNTROWS ( fact_inventory ),
-    fact_inventory[weight_tier] = "Bulk (>=5 kg)"
-)
-
-Bulk Weight Share % =
-DIVIDE (
-    CALCULATE (
-        [Total Inventory Weight (kg)],
-        fact_inventory[weight_tier] = "Bulk (>=5 kg)"
-    ),
-    [Total Inventory Weight (kg)],
-    0
-)
--- Format String: 0.0%
-
-
--- -----------------------------------------------------------------------------
--- Folder: 03. Pricing & Discount Leakage
--- -----------------------------------------------------------------------------
+-- Format String: "₹"#,##0
 
 Discount Spend Share % =
 DIVIDE (
     [Total Discount Pool (INR)],
-    CALCULATE (
-        [Total Discount Pool (INR)],
-        ALL ( fact_inventory )
-    ),
+    CALCULATE ( [Total Discount Pool (INR)], ALL ( fact_inventory ) ),
     0
 )
 -- Format String: 0.0%
@@ -156,22 +127,26 @@ DIVIDE (
 
 Q1 SKU Count =
 CALCULATE (
-    [Total SKUs],
+    [Product Count],
     dim_pricing_segment[pricing_segment] = "Q1: High MRP / High Discount"
 )
 
-Avg MRP (INR) =
-AVERAGE ( fact_inventory[mrp_inr] )
--- Format String: "₹"#,##0.00
-
-Avg Selling Price (INR) =
-AVERAGE ( fact_inventory[selling_price_inr] )
--- Format String: "₹"#,##0.00
-
 
 -- -----------------------------------------------------------------------------
--- Folder: 04. Stockout Risk & Replenishment Priority
+-- Folder: 04. Inventory & Shelf Efficiency
 -- -----------------------------------------------------------------------------
+
+Total Inventory Weight (kg) =
+SUM ( fact_inventory[total_weight_kg] )
+-- Format String: #,##0.0" kg"
+
+Revenue per kg (INR) =
+DIVIDE (
+    [Total Potential Revenue (INR)],
+    [Total Inventory Weight (kg)],
+    0
+)
+-- Format String: "₹"#,##0.00
 
 High-MRP OOS SKUs (>₹300) =
 CALCULATE (
@@ -180,66 +155,28 @@ CALCULATE (
     fact_inventory[mrp_inr] > 300
 )
 
-OOS Risk Color =
-SWITCH (
-    TRUE (),
-    [Out-of-Stock Rate %] >= 0.20, "#E11D48", -- High risk (rose-600)
-    [Out-of-Stock Rate %] >= 0.12, "#D97706", -- Elevated (amber-600)
-    "#0D9488"                                  -- Healthy (teal-600)
-)
-
-Availability Rate % =
-1 - [Out-of-Stock Rate %]
--- Format String: 0.00%
-
 
 -- -----------------------------------------------------------------------------
--- Folder: 05. Pareto / ABC Tiering
+-- Folder: 05. Data Quality Audit
 -- -----------------------------------------------------------------------------
-
-Tier A SKUs =
-CALCULATE (
-    [Total SKUs],
-    fact_inventory[abc_tier] = "A (Top 70% Value)"
-)
-
-Tier A Value (INR) =
-CALCULATE (
-    [Potential Inventory Value (INR)],
-    fact_inventory[abc_tier] = "A (Top 70% Value)"
-)
--- Format String: "₹"#,##0
-
-Tier A Value Share % =
-DIVIDE (
-    [Tier A Value (INR)],
-    CALCULATE ( [Potential Inventory Value (INR)], ALL ( fact_inventory ) ),
-    0
-)
--- Format String: 0.0%
-
-
--- -----------------------------------------------------------------------------
--- Folder: 06. Data Quality Audit Reconciliation
--- -----------------------------------------------------------------------------
-
-Naive Pre-Dedup Value (INR) =
-CALCULATE (
-    SUM ( fact_data_audit[potential_revenue_inr] ),
-    fact_data_audit[dataset_view] = "Naive (Pre-Deduplication)"
-)
--- Format String: "₹"#,##0.00
-
-Dedup Inflation Prevented % =
-DIVIDE (
-    [Naive Pre-Dedup Value (INR)] - [Potential Inventory Value (INR)],
-    [Potential Inventory Value (INR)],
-    0
-)
--- Format String: +0.0%
 
 Missing Weight Flagged SKUs =
 CALCULATE (
     COUNTROWS ( fact_inventory ),
     fact_inventory[has_missing_weight] = TRUE ()
 )
+
+Naive Pre-Dedup Value (INR) =
+CALCULATE (
+    SUM ( fact_data_audit[potential_revenue_inr] ),
+    fact_data_audit[dataset_view] = "Naive (Pre-Deduplication)"
+)
+-- Format String: "₹"#,##0
+
+Dedup Inflation Prevented % =
+DIVIDE (
+    [Naive Pre-Dedup Value (INR)] - [Total Potential Revenue (INR)],
+    [Total Potential Revenue (INR)],
+    0
+)
+-- Format String: +0.0%;-0.0%;0.0%
