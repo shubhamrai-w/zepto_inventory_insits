@@ -49,17 +49,14 @@ Quick-commerce dark stores operate inside a constrained 1,500–3,000 sq. ft. fo
 
 ---
 
-## Native 5-Page Power BI Dashboard
+## Native 2-Page Power BI Dashboard
 
 Open [powerbi/Zepto_Executive_Dashboard.pbip](powerbi/Zepto_Executive_Dashboard.pbip) directly in **Microsoft Power BI Desktop** and click **Refresh** on the Home ribbon.
 
 | Page | Focus & Key Visuals |
 | :--- | :--- |
-| **1. Executive Overview** | Potential Value (`₹10.58L`), Unique Products (`1,800`), Avg Selling Price, Avg Discount %, Stock Availability %, OOS Rate %, Category Revenue, Shelf Efficiency (`₹/kg`), ABC Donut, OOS Hotspots *(with snapshot limitation note)* |
-| **2. Product & Category** | Category count (`9`), Tier A SKUs (`531` = `70%`), Product Count & ASP by category, Category Scorecard table (Revenue, Share %, ASP), SKU Revenue Leaderboard |
-| **3. Pricing & Discounts** | Total Discount Pool (`₹1,15,512`), Q1 Margin-Risk Spend (`₹66,214` / `57.3%`), Avg MRP, 2×2 Quadrant chart, Revenue by Discount Range, Quadrant Action Matrix, Highest-Discounted SKUs table |
-| **4. Inventory & Stock** | In-Stock (`1,583`) vs. OOS (`217`), Availability %, High-MRP OOS (`>₹300`), Shelf Weight (`kg`), Category Availability %, Weight Tier profile, Naive vs. Deduplicated Audit chart, Restocking Detail table |
-| **5. Insights & Actions** | Headline reconciliation KPIs, High-Revenue vs. Stockout Risk charts, and **5 Actionable Business Recommendations (`P0–P3`)** backed by `dim_recommendations.csv` |
+| **1. Business Overview** | **6 KPI cards** (Total Products `1,800`, Avg Selling Price, Avg MRP, Avg Discount `7.72%`, In-Stock `1,583`, Out-of-Stock `217`), Category-wise Product Distribution bar chart, Stock Availability donut chart, and Category + Stock slicers |
+| **2. Product & Pricing Analysis** | Category-wise Average Selling Price, Category-wise Average MRP, Discount Percentage by Category, In-Stock vs. Out-of-Stock comparison donut, and Top Products by Selling Price table |
 
 ### Verified Power BI Desktop Screenshots
 
